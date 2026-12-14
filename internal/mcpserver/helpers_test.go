@@ -32,7 +32,9 @@ func connect(t *testing.T, s *Server) *mcp.ClientSession {
 	t.Cleanup(func() {
 		_ = cs.Close()
 		cancel()
-		<-done
+		if err := <-done; err != nil {
+			t.Logf("server exited: %v", err) // expected after Close
+		}
 	})
 	return cs
 }

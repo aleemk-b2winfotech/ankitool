@@ -23,9 +23,12 @@ import (
 type Result string
 
 const (
+	// Correct means the answer was right.
 	Correct Result = "correct"
+	// Partial means the answer was partly right; it counts half.
 	Partial Result = "partial"
-	Wrong   Result = "wrong"
+	// Wrong means the answer was wrong.
+	Wrong Result = "wrong"
 	// Skipped means the question was shown but not answered.
 	Skipped Result = "skipped"
 )

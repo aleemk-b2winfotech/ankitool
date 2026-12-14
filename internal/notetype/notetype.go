@@ -20,10 +20,11 @@ const (
 	Name = "Basic (long answer)"
 	// CardName is the name of its only card template.
 	CardName = "Card 1"
-	// FrontField and BackField are its fields, in order. Never rename or
-	// reorder them: that is a schema change in Anki and forces a full sync.
+	// FrontField is the first field: the question. Never rename or reorder
+	// the fields: that is a schema change in Anki and forces a full sync.
 	FrontField = "Front"
-	BackField  = "Back"
+	// BackField is the second field: the correct answer.
+	BackField = "Back"
 )
 
 var (
@@ -63,11 +64,11 @@ func Model() ankiconnect.Model {
 type Status int
 
 const (
-	// Missing: no note type with this name exists.
+	// Missing means no note type with this name exists.
 	Missing Status = iota
-	// UpToDate: it exists and matches the embedded version.
+	// UpToDate means it exists and matches the embedded version.
 	UpToDate
-	// Different: it exists but its templates or CSS differ.
+	// Different means it exists but its templates or CSS differ.
 	Different
 )
 

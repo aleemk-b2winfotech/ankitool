@@ -92,7 +92,7 @@ func TestIsLoopback(t *testing.T) {
 
 func TestConfirmed(t *testing.T) {
 	for in, want := range map[string]bool{
-		"y\n": true, "YES\n": true, " yes \n": true, "y": true,
+		"y\n": true, "YES\n": true, " yes \n": true, "y": true, //nolint:gocritic // surrounding spaces are the point of this case
 		"": false, "\n": false, "n\n": false, "no\n": false, "yep\n": false, "n\ny\n": false,
 	} {
 		if got := confirmed(strings.NewReader(in)); got != want {
