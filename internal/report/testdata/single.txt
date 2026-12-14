@@ -1,0 +1,24 @@
+The only exam
+
+Answers  1: 0 correct, 0 partial, 0 wrong, 1 skipped
+Score    – (nothing graded)
+Time     3s in total; 3s average, 3s median per question
+
+EXAMS (newest first)
+ID  STARTED           ANS  SKIP  SCORE  TIME  AVG  QUERY
+3*  2026-12-05 10:00    1     1      –    3s   3s  deck:Docker
+* unfinished: interrupted or still running
+
+KNOWN BUT MISSED (interval >= 21d, wrong or partial)
+None: no mature cards were asked.
+
+REPEAT MISSES (wrong or partial in 2+ exams)
+None.
+
+WEAKEST DECKS
+SCORE  ANS  MISSED  DECK
+    –    1       0  Docker
+
+SLOWEST QUESTIONS
+TIME  RESULT   EXAM  QUESTION
+  3s  skipped     3  Question about card D

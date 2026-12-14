@@ -1,0 +1,42 @@
+All 2 exams with answers in deck "Redis" (and subdecks)
+
+Answers  7: 3 correct, 1 partial, 2 wrong, 1 skipped
+Score    58% over 6 graded answers
+Time     4m25s in total; 38s average, 30s median per question
+Trend    50% -> 67% (+17 points vs previous exam)
+
+EXAMS (newest first)
+ID  STARTED           ANS  SKIP  SCORE   TIME  AVG  QUERY
+ 2  2026-12-03 10:00    4     1    67%  2m05s  31s  deck:Redis is:due -tag:leec…
+ 1  2026-12-01 10:00    3     0    50%  2m20s  47s  deck:Redis
+
+KNOWN BUT MISSED (interval >= 21d, wrong or partial)
+IVL  RESULT  EXAM  DECK                  QUESTION
+46d  wrong      2  Redis::Persistence:…  Explain, in detail, what happens to th…
+45d  wrong      1  Redis::AOF            Question about card B
+To review them, search in Anki's browser, tag the notes exam-weak and
+study them in a filtered deck (search: tag:exam-weak):
+  nid:1020
+
+REPEAT MISSES (wrong or partial in 2+ exams)
+MISSED  IVL  DECK                  QUESTION
+2 of 2  46d  Redis::Persistence:…  Explain, in detail, what happens to the AOF…
+
+WEAKEST DECKS
+SCORE  ANS  MISSED  DECK
+   0%    1       1  Redis::Persistence::AOF::Rewrite
+  67%    3       1  Redis::AOF
+  75%    3       1  Redis::Basics
+
+WEAKEST TAGS
+SCORE  ANS  MISSED  TAG
+  50%    4       2  persistence
+  58%    7       3  redis
+
+SLOWEST QUESTIONS
+ TIME  RESULT   EXAM  QUESTION
+1m30s  wrong       1  Question about card B
+1m00s  wrong       2  Explain, in detail, what happens to the AOF file when BGR…
+  40s  skipped     2  Question about card C
+  30s  correct     1  Question about card A
+  20s  partial     1  Question about card C

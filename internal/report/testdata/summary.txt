@@ -1,0 +1,46 @@
+The 4 most recent exams
+
+Answers  9: 3 correct, 2 partial, 2 wrong, 2 skipped
+Score    57% over 7 graded answers
+Time     4m33s in total; 30s average, 20s median per question
+Trend    50% -> 63% -> – -> – (+13 points vs previous exam)
+
+EXAMS (newest first)
+ID  STARTED           ANS  SKIP  SCORE   TIME  AVG  QUERY
+4*  2026-12-06 10:00    0     0      –     0s    –  deck:Empty
+3*  2026-12-05 10:00    1     1      –     3s   3s  deck:Docker
+ 2  2026-12-03 10:00    4     0    63%  2m05s  31s  deck:Redis is:due
+ 1  2026-12-01 10:00    4     1    50%  2m25s  36s  deck:Redis
+* unfinished: interrupted or still running
+
+KNOWN BUT MISSED (interval >= 21d, wrong or partial)
+IVL  RESULT  EXAM  DECK        QUESTION
+46d  wrong      2  Redis::AOF  Question about card B
+45d  wrong      1  Redis::AOF  Question about card B
+To review them, search in Anki's browser, tag the notes exam-weak and
+study them in a filtered deck (search: tag:exam-weak):
+  nid:1020
+
+REPEAT MISSES (wrong or partial in 2+ exams)
+MISSED  IVL  DECK           QUESTION
+2 of 2  46d  Redis::AOF     Question about card B
+2 of 2   6d  Redis::Basics  Question about card C
+
+WEAKEST DECKS
+SCORE  ANS  MISSED  DECK
+  50%    4       2  Redis::AOF
+  67%    3       2  Redis::Basics
+    –    2       0  Docker
+
+WEAKEST TAGS
+SCORE  ANS  MISSED  TAG
+  50%    4       2  persistence
+  57%    7       4  redis
+
+SLOWEST QUESTIONS
+ TIME  RESULT   EXAM  QUESTION
+1m30s  wrong       1  Question about card B
+1m00s  wrong       2  Question about card B
+  40s  partial     2  Question about card C
+  30s  correct     1  Question about card A
+  20s  partial     1  Question about card C

@@ -1,0 +1,365 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-14T09:00:00Z",
+  "filter": {
+    "last": 10,
+    "deck": "",
+    "exam_id": 0
+  },
+  "mature_interval_days": 21,
+  "totals": {
+    "exams": 4,
+    "answers": 9,
+    "graded": 7,
+    "correct": 3,
+    "partial": 2,
+    "wrong": 2,
+    "skipped": 2,
+    "score": 0.5714285714285714,
+    "mature": 5,
+    "total_ms": 273000
+  },
+  "exams": [
+    {
+      "id": 4,
+      "started_at": "2026-12-06T10:00:00Z",
+      "finished_at": null,
+      "finished": false,
+      "query": "deck:Empty",
+      "requested": 5,
+      "answers": 0,
+      "graded": 0,
+      "correct": 0,
+      "partial": 0,
+      "wrong": 0,
+      "skipped": 0,
+      "score": null,
+      "total_ms": 0,
+      "average_ms": null
+    },
+    {
+      "id": 3,
+      "started_at": "2026-12-05T10:00:00Z",
+      "finished_at": null,
+      "finished": false,
+      "query": "deck:Docker",
+      "requested": 10,
+      "answers": 1,
+      "graded": 0,
+      "correct": 0,
+      "partial": 0,
+      "wrong": 0,
+      "skipped": 1,
+      "score": null,
+      "total_ms": 3000,
+      "average_ms": 3000
+    },
+    {
+      "id": 2,
+      "started_at": "2026-12-03T10:00:00Z",
+      "finished_at": "2026-12-03T10:05:00Z",
+      "finished": true,
+      "query": "deck:Redis is:due",
+      "requested": 4,
+      "answers": 4,
+      "graded": 4,
+      "correct": 2,
+      "partial": 1,
+      "wrong": 1,
+      "skipped": 0,
+      "score": 0.625,
+      "total_ms": 125000,
+      "average_ms": 31250
+    },
+    {
+      "id": 1,
+      "started_at": "2026-12-01T10:00:00Z",
+      "finished_at": "2026-12-01T10:10:00Z",
+      "finished": true,
+      "query": "deck:Redis",
+      "requested": 4,
+      "answers": 4,
+      "graded": 3,
+      "correct": 1,
+      "partial": 1,
+      "wrong": 1,
+      "skipped": 1,
+      "score": 0.5,
+      "total_ms": 145000,
+      "average_ms": 36250
+    }
+  ],
+  "trend": {
+    "points": [
+      {
+        "exam_id": 1,
+        "started_at": "2026-12-01T10:00:00Z",
+        "score": 0.5
+      },
+      {
+        "exam_id": 2,
+        "started_at": "2026-12-03T10:00:00Z",
+        "score": 0.625
+      },
+      {
+        "exam_id": 3,
+        "started_at": "2026-12-05T10:00:00Z",
+        "score": null
+      },
+      {
+        "exam_id": 4,
+        "started_at": "2026-12-06T10:00:00Z",
+        "score": null
+      }
+    ],
+    "change": 0.125
+  },
+  "decks": [
+    {
+      "name": "Redis::AOF",
+      "answers": 4,
+      "graded": 4,
+      "correct": 2,
+      "partial": 0,
+      "wrong": 2,
+      "skipped": 0,
+      "score": 0.5
+    },
+    {
+      "name": "Redis::Basics",
+      "answers": 3,
+      "graded": 3,
+      "correct": 1,
+      "partial": 2,
+      "wrong": 0,
+      "skipped": 0,
+      "score": 0.6666666666666666
+    },
+    {
+      "name": "Docker",
+      "answers": 2,
+      "graded": 0,
+      "correct": 0,
+      "partial": 0,
+      "wrong": 0,
+      "skipped": 2,
+      "score": null
+    }
+  ],
+  "tags": [
+    {
+      "name": "persistence",
+      "answers": 4,
+      "graded": 4,
+      "correct": 2,
+      "partial": 0,
+      "wrong": 2,
+      "skipped": 0,
+      "score": 0.5
+    },
+    {
+      "name": "redis",
+      "answers": 7,
+      "graded": 7,
+      "correct": 3,
+      "partial": 2,
+      "wrong": 2,
+      "skipped": 0,
+      "score": 0.5714285714285714
+    }
+  ],
+  "time": {
+    "questions": 9,
+    "total_ms": 273000,
+    "average_ms": 30333,
+    "median_ms": 20000,
+    "slowest": [
+      {
+        "exam_id": 1,
+        "position": 2,
+        "card_id": 102,
+        "note_id": 1020,
+        "deck": "Redis::AOF",
+        "tags": [
+          "persistence",
+          "redis"
+        ],
+        "question": "Question about card B",
+        "correct_answer": "Answer B",
+        "typed": "typed",
+        "result": "wrong",
+        "duration_ms": 90000,
+        "answered_at": "2026-12-01T10:02:00Z",
+        "interval_days": 45,
+        "reps": 3,
+        "lapses": 1,
+        "mature": true,
+        "known_but_missed": true
+      },
+      {
+        "exam_id": 2,
+        "position": 1,
+        "card_id": 102,
+        "note_id": 1020,
+        "deck": "Redis::AOF",
+        "tags": [
+          "persistence",
+          "redis"
+        ],
+        "question": "Question about card B",
+        "correct_answer": "Answer B",
+        "typed": "typed",
+        "result": "wrong",
+        "duration_ms": 60000,
+        "answered_at": "2026-12-03T10:01:00Z",
+        "interval_days": 46,
+        "reps": 3,
+        "lapses": 1,
+        "mature": true,
+        "known_but_missed": true
+      },
+      {
+        "exam_id": 2,
+        "position": 2,
+        "card_id": 103,
+        "note_id": 1030,
+        "deck": "Redis::Basics",
+        "tags": [
+          "redis"
+        ],
+        "question": "Question about card C",
+        "correct_answer": "Answer C",
+        "typed": "typed",
+        "result": "partial",
+        "duration_ms": 40000,
+        "answered_at": "2026-12-03T10:02:00Z",
+        "interval_days": 6,
+        "reps": 3,
+        "lapses": 1,
+        "mature": false,
+        "known_but_missed": false
+      },
+      {
+        "exam_id": 1,
+        "position": 1,
+        "card_id": 101,
+        "note_id": 1010,
+        "deck": "Redis::AOF",
+        "tags": [
+          "persistence",
+          "redis"
+        ],
+        "question": "Question about card A",
+        "correct_answer": "Answer A",
+        "typed": "typed",
+        "result": "correct",
+        "duration_ms": 30000,
+        "answered_at": "2026-12-01T10:01:00Z",
+        "interval_days": 30,
+        "reps": 3,
+        "lapses": 1,
+        "mature": true,
+        "known_but_missed": false
+      },
+      {
+        "exam_id": 1,
+        "position": 3,
+        "card_id": 103,
+        "note_id": 1030,
+        "deck": "Redis::Basics",
+        "tags": [
+          "redis"
+        ],
+        "question": "Question about card C",
+        "correct_answer": "Answer C",
+        "typed": "typed",
+        "result": "partial",
+        "duration_ms": 20000,
+        "answered_at": "2026-12-01T10:03:00Z",
+        "interval_days": 5,
+        "reps": 3,
+        "lapses": 1,
+        "mature": false,
+        "known_but_missed": false
+      }
+    ]
+  },
+  "known_but_missed": [
+    {
+      "exam_id": 2,
+      "position": 1,
+      "card_id": 102,
+      "note_id": 1020,
+      "deck": "Redis::AOF",
+      "tags": [
+        "persistence",
+        "redis"
+      ],
+      "question": "Question about card B",
+      "correct_answer": "Answer B",
+      "typed": "typed",
+      "result": "wrong",
+      "duration_ms": 60000,
+      "answered_at": "2026-12-03T10:01:00Z",
+      "interval_days": 46,
+      "reps": 3,
+      "lapses": 1,
+      "mature": true,
+      "known_but_missed": true
+    },
+    {
+      "exam_id": 1,
+      "position": 2,
+      "card_id": 102,
+      "note_id": 1020,
+      "deck": "Redis::AOF",
+      "tags": [
+        "persistence",
+        "redis"
+      ],
+      "question": "Question about card B",
+      "correct_answer": "Answer B",
+      "typed": "typed",
+      "result": "wrong",
+      "duration_ms": 90000,
+      "answered_at": "2026-12-01T10:02:00Z",
+      "interval_days": 45,
+      "reps": 3,
+      "lapses": 1,
+      "mature": true,
+      "known_but_missed": true
+    }
+  ],
+  "repeat_misses": [
+    {
+      "card_id": 102,
+      "note_id": 1020,
+      "deck": "Redis::AOF",
+      "question": "Question about card B",
+      "misses": 2,
+      "exams": 2,
+      "wrong": 2,
+      "partial": 0,
+      "missed_exam_ids": [
+        1,
+        2
+      ],
+      "interval_days": 46
+    },
+    {
+      "card_id": 103,
+      "note_id": 1030,
+      "deck": "Redis::Basics",
+      "question": "Question about card C",
+      "misses": 2,
+      "exams": 2,
+      "wrong": 0,
+      "partial": 2,
+      "missed_exam_ids": [
+        1,
+        2
+      ],
+      "interval_days": 6
+    }
+  ]
+}

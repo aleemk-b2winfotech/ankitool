@@ -1,0 +1,9 @@
+Exam 4, started 2026-12-06 10:00, unfinished (interrupted or still running)
+
+Query    deck:Empty
+Deck     Redis (and subdecks)
+Answers  0: 0 correct, 0 partial, 0 wrong, 0 skipped
+Score    – (nothing graded)
+
+QUESTIONS
+No answers recorded.
