@@ -15,6 +15,7 @@ package mcpserver
 import (
 	"context"
 	"log/slog"
+	"sync"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
@@ -73,6 +74,11 @@ type Server struct {
 	log     *slog.Logger
 	version string
 	mcp     *mcp.Server
+
+	// noteTypeMu guards noteTypeReady: notetype.Ensure runs once per
+	// process, and again on the next add_card if it failed.
+	noteTypeMu    sync.Mutex
+	noteTypeReady bool
 }
 
 // Option configures a Server.
@@ -180,4 +186,33 @@ func (s *Server) addTools() {
 			"with what the user typed. With deck, only that deck's questions are counted.",
 		Annotations: readOnly("Exam results"),
 	}, s.examResults)
+
+	mcp.AddTool(s.mcp, &mcp.Tool{
+		Name: "add_card",
+		Description: "Add exactly one note (one card) to an existing deck, using the \"" + notetype.Name +
+			"\" note type with fields Front and Back. The note is always tagged agent-added. " +
+			"Duplicates (same Front in the same deck) are refused. Decks are never created. " +
+			"In the default text format, the text is shown literally and newlines become line breaks; " +
+			"use format html only for deliberate markup such as <pre> or <b>.",
+		Annotations: &mcp.ToolAnnotations{
+			Title:           "Add card",
+			ReadOnlyHint:    false,
+			DestructiveHint: ptr(false),
+			IdempotentHint:  false,
+			OpenWorldHint:   ptr(false),
+		},
+	}, s.addCard)
+
+	mcp.AddTool(s.mcp, &mcp.Tool{
+		Name: "sync",
+		Description: "Run Anki's normal sync with the user's sync server (AnkiWeb or self-hosted). " +
+			"Call it once after a batch of add_card calls.",
+		Annotations: &mcp.ToolAnnotations{
+			Title:           "Sync Anki",
+			ReadOnlyHint:    false,
+			DestructiveHint: ptr(false),
+			IdempotentHint:  true,
+			OpenWorldHint:   ptr(true),
+		},
+	}, s.sync)
 }
