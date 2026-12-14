@@ -19,7 +19,7 @@ func runExam(ctx context.Context, a *app, args []string) error {
 	deck := fs.String("deck", "", "deck to draw cards from, subdecks included")
 	query := fs.String("query", "", `Anki search, e.g. "prop:ivl>=21", "rated:7:1" or "tag:exam-weak"; ANDed with --deck`)
 	count := fs.Int("count", 20, "number of questions")
-	limit := fs.Duration("time", 30*time.Minute, "time limit for the whole exam, e.g. 45m; 0 for none")
+	limit := fs.Duration("time", 0, "time limit for the whole exam, e.g. 45m (default: no limit)")
 	tagWeak := fs.String("tag-weak", string(exam.TagAsk), "add the exam-weak tag to notes answered wrong or partial: ask, yes or no")
 	seed := fs.Uint64("seed", 0, "random seed, to repeat a question order (default: random)")
 	if err := parseFlags(fs, args); err != nil {

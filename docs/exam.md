@@ -20,7 +20,7 @@ ankitool exam (--deck NAME | --query "ANKI SEARCH") [flags]
 | `--deck NAME` | | Deck to draw from, subdecks included. |
 | `--query "SEARCH"` | | An Anki search, in Anki's own syntax (see below). |
 | `--count N` | `20` | Number of questions. |
-| `--time DURATION` | `30m` | Time for the whole exam, e.g. `45m`, `1h30m`. `0` means no limit. |
+| `--time DURATION` | none | Time for the whole exam, e.g. `45m`, `1h30m`. Without it there is no limit. |
 | `--tag-weak MODE` | `ask` | After the exam, tag notes you got wrong or partly right with `exam-weak`: `ask`, `yes` or `no`. |
 | `--seed N` | random | Seed for the random order. The same seed and the same matching cards give the same questions. |
 
@@ -48,7 +48,7 @@ for the full syntax.
 ankitool exam --deck Redis                                 # 20 questions, 30 minutes
 ankitool exam --deck "Go::Concurrency" --count 10 --time 15m
 ankitool exam --deck Redis --query "prop:ivl>=21"          # only mature Redis cards
-ankitool exam --query "rated:7:1" --time 0                 # this week's lapses, no time limit
+ankitool exam --query "rated:7:1"                          # this week's lapses, no time limit
 ankitool exam --query "tag:exam-weak" --tag-weak no        # re-test weak cards
 ankitool exam --deck Redis --seed 42                       # repeat an earlier question order
 ```
