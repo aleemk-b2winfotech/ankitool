@@ -150,6 +150,8 @@ type Totals struct {
 	// Exams is the number of exams in the report.
 	Exams int `json:"exams"`
 	Counts
+	// Mature is how many answers were to mature cards, skipped included.
+	Mature int `json:"mature"`
 	// TotalMs is the time spent on all questions, in milliseconds.
 	TotalMs int64 `json:"total_ms"`
 }
@@ -313,6 +315,11 @@ func Build(exams []store.Exam, answers []store.Answer, opts Options) Report {
 
 	r.Exams = summarizeExams(exams, qs, loc)
 	r.Totals = totals(r.Exams)
+	for _, q := range qs {
+		if q.Mature {
+			r.Totals.Mature++
+		}
+	}
 	r.Trend = trend(r.Exams)
 	r.Decks = groups(qs, func(q Question) []string { return []string{q.Deck} })
 	r.Tags = groups(qs, func(q Question) []string { return q.Tags })

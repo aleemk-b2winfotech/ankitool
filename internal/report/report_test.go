@@ -113,7 +113,7 @@ func TestBuildExams(t *testing.T) {
 
 	tot := r.Totals
 	if tot.Exams != 4 || tot.Answers != 9 || tot.Graded != 7 || tot.Correct != 3 || tot.Partial != 2 ||
-		tot.Wrong != 2 || tot.Skipped != 2 || tot.TotalMs != 273000 || !sameScore(tot.Score, score(4.0/7)) {
+		tot.Wrong != 2 || tot.Skipped != 2 || tot.TotalMs != 273000 || tot.Mature != 5 || !sameScore(tot.Score, score(4.0/7)) {
 		t.Errorf("totals = %+v (score %s)", tot, scoreString(tot.Score))
 	}
 }
