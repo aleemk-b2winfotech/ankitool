@@ -91,11 +91,11 @@ func run(ctx context.Context, args []string, s streams, getenv func(string) stri
 		return exitUsage
 	}
 	a := &app{cfg: cfg, io: s}
-	return report(s.Err, cmd.run(ctx, a, args[1:]))
+	return exitCode(s.Err, cmd.run(ctx, a, args[1:]))
 }
 
-// report prints err with a hint and maps it to an exit code.
-func report(w io.Writer, err error) int {
+// exitCode prints err with a hint and maps it to an exit code.
+func exitCode(w io.Writer, err error) int {
 	if err == nil || errors.Is(err, flag.ErrHelp) {
 		return exitOK
 	}

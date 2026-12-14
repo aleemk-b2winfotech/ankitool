@@ -8,19 +8,18 @@ import (
 	"io/fs"
 	"os"
 
-	examreport "github.com/aleemkin/ankitool/internal/report"
+	"github.com/aleemkin/ankitool/internal/report"
 	"github.com/aleemkin/ankitool/internal/store"
 )
 
 // runReport analyses past exams. It reads only the exam database and never
-// contacts Anki. The package is imported as examreport because app.go
-// already declares a function named report.
+// contacts Anki.
 func runReport(ctx context.Context, a *app, args []string) error {
 	fset := newFlags(a, "report", "[--last N] [--deck NAME] [--exam ID] [--mature DAYS] [--json]")
-	last := fset.Int("last", examreport.DefaultLast, "analyse the `N` most recent exams (0 = all)")
+	last := fset.Int("last", report.DefaultLast, "analyse the `N` most recent exams (0 = all)")
 	deck := fset.String("deck", "", "only answers in deck `NAME` and its subdecks")
 	examID := fset.Int64("exam", 0, "show exam `ID` question by question")
-	mature := fset.Int("mature", examreport.DefaultMatureInterval, "interval in `DAYS` from which a card counts as mature")
+	mature := fset.Int("mature", report.DefaultMatureInterval, "interval in `DAYS` from which a card counts as mature")
 	asJSON := fset.Bool("json", false, "write JSON (for scripts and AI agents)")
 	if err := parseFlags(fset, args); err != nil {
 		return err
@@ -42,16 +41,16 @@ func runReport(ctx context.Context, a *app, args []string) error {
 	}
 	defer closeSrc()
 
-	q := examreport.Query{
+	q := report.Query{
 		Last:    *last,
 		Deck:    *deck,
 		ExamID:  *examID,
-		Options: examreport.Options{MatureInterval: *mature},
+		Options: report.Options{MatureInterval: *mature},
 	}
 	if q.ExamID != 0 {
 		q.Last = 0
 	}
-	r, err := examreport.Load(ctx, src, q)
+	r, err := report.Load(ctx, src, q)
 	if errors.Is(err, store.ErrNotFound) {
 		return fmt.Errorf("exam %d: %w (run `ankitool report` to list exams)", q.ExamID, store.ErrNotFound)
 	}
@@ -59,15 +58,15 @@ func runReport(ctx context.Context, a *app, args []string) error {
 		return err
 	}
 	if *asJSON {
-		return examreport.WriteJSON(a.io.Out, r)
+		return report.WriteJSON(a.io.Out, r)
 	}
-	return examreport.WriteText(a.io.Out, r)
+	return report.WriteText(a.io.Out, r)
 }
 
 // openReportSource opens the exam database for reading. A database that
 // does not exist yet reads as empty and is not created: a report should
 // leave no files behind.
-func openReportSource(a *app) (examreport.Source, func(), error) {
+func openReportSource(a *app) (report.Source, func(), error) {
 	if a.cfg.DBPath != ":memory:" {
 		if _, err := os.Stat(a.cfg.DBPath); errors.Is(err, fs.ErrNotExist) {
 			return emptySource{}, func() {}, nil

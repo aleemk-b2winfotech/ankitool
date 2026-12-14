@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	examreport "github.com/aleemkin/ankitool/internal/report"
+	"github.com/aleemkin/ankitool/internal/report"
 	"github.com/aleemkin/ankitool/internal/store"
 )
 
@@ -65,7 +65,7 @@ func TestReportEmptyDatabase(t *testing.T) {
 		t.Fatalf("code %d, out %q, err %q", code, out, errOut)
 	}
 	code, out, _ = runWith(t, env, "report", "--json")
-	var r examreport.Report
+	var r report.Report
 	if err := json.Unmarshal([]byte(out), &r); code != exitOK || err != nil || r.Totals.Exams != 0 {
 		t.Fatalf("--json on empty database: code %d, err %v, out %q", code, err, out)
 	}
@@ -144,11 +144,11 @@ func TestReportJSON(t *testing.T) {
 	if code != exitOK {
 		t.Fatalf("code %d, err %q", code, errOut)
 	}
-	var r examreport.Report
+	var r report.Report
 	if err := json.Unmarshal([]byte(out), &r); err != nil {
 		t.Fatalf("invalid JSON: %v\n%s", err, out)
 	}
-	if r.SchemaVersion != examreport.SchemaVersion || r.Filter.Deck != "Redis" || r.Filter.Last != examreport.DefaultLast ||
+	if r.SchemaVersion != report.SchemaVersion || r.Filter.Deck != "Redis" || r.Filter.Last != report.DefaultLast ||
 		r.Totals.Exams != 2 || len(r.KnownButMissed) != 2 || len(r.RepeatMisses) != 1 || r.Questions != nil {
 		t.Errorf("unexpected report: %+v", r)
 	}
