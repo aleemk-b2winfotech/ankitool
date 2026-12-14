@@ -5,10 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"io/fs"
 	"log/slog"
-	"os"
-	"sync"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
@@ -28,7 +25,7 @@ func runMCP(ctx context.Context, a *app, args []string) error {
 	}
 	logger := slog.New(slog.NewTextHandler(a.io.Err, &slog.HandlerOptions{Level: slog.LevelInfo}))
 
-	exams := &lazyExams{path: a.cfg.DBPath}
+	exams := store.NewReader(a.cfg.DBPath)
 	defer func() {
 		if err := exams.Close(); err != nil {
 			logger.Error("closing the exam database", "error", err)
@@ -65,59 +62,3 @@ func readCloser(r io.Reader) io.ReadCloser {
 type nopWriteCloser struct{ io.Writer }
 
 func (nopWriteCloser) Close() error { return nil }
-
-// lazyExams opens the exam database on first use, so `ankitool mcp` starts
-// without touching it. A database that does not exist yet is reported as
-// empty and is not created. It implements mcpserver.ExamSource.
-type lazyExams struct {
-	path string
-
-	mu sync.Mutex
-	st *store.Store
-}
-
-// open returns the store, or nil if the database file does not exist yet.
-func (l *lazyExams) open() (*store.Store, error) {
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	if l.st != nil {
-		return l.st, nil
-	}
-	if _, err := os.Stat(l.path); errors.Is(err, fs.ErrNotExist) {
-		return nil, nil
-	}
-	st, err := store.Open(l.path)
-	if err != nil {
-		return nil, err
-	}
-	l.st = st
-	return st, nil
-}
-
-func (l *lazyExams) RecentExams(ctx context.Context, limit int) ([]store.Exam, error) {
-	st, err := l.open()
-	if st == nil {
-		return nil, err
-	}
-	return st.RecentExams(ctx, limit)
-}
-
-func (l *lazyExams) Answers(ctx context.Context, f store.AnswerFilter) ([]store.Answer, error) {
-	st, err := l.open()
-	if st == nil {
-		return nil, err
-	}
-	return st.Answers(ctx, f)
-}
-
-// Close closes the database if it was opened.
-func (l *lazyExams) Close() error {
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	if l.st == nil {
-		return nil
-	}
-	err := l.st.Close()
-	l.st = nil
-	return err
-}

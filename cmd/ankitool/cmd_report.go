@@ -4,8 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"io/fs"
-	"os"
 
 	"github.com/aleemkin/ankitool/internal/report"
 	"github.com/aleemkin/ankitool/internal/store"
@@ -34,11 +32,9 @@ func runReport(ctx context.Context, a *app, args []string) error {
 		return usagef("report: --last and --exam cannot be used together")
 	}
 
-	src, closeSrc, err := openReportSource(a)
-	if err != nil {
-		return err
-	}
-	defer closeSrc()
+	// Reading a report must not create the database: a missing one is empty.
+	src := store.NewReader(a.cfg.DBPath)
+	defer func() { _ = src.Close() }()
 
 	q := report.Query{
 		Last:    *last,
@@ -60,33 +56,4 @@ func runReport(ctx context.Context, a *app, args []string) error {
 		return report.WriteJSON(a.io.Out, r)
 	}
 	return report.WriteText(a.io.Out, r)
-}
-
-// openReportSource opens the exam database for reading. A database that
-// does not exist yet reads as empty and is not created: a report should
-// leave no files behind.
-func openReportSource(a *app) (report.Source, func(), error) {
-	if a.cfg.DBPath != ":memory:" {
-		if _, err := os.Stat(a.cfg.DBPath); errors.Is(err, fs.ErrNotExist) {
-			return emptySource{}, func() {}, nil
-		}
-	}
-	s, err := a.openStore()
-	if err != nil {
-		return nil, nil, fmt.Errorf("open exam database: %w", err)
-	}
-	return s, func() { _ = s.Close() }, nil
-}
-
-// emptySource is an exam database without exams.
-type emptySource struct{}
-
-func (emptySource) RecentExams(context.Context, int) ([]store.Exam, error) { return nil, nil }
-
-func (emptySource) Answers(context.Context, store.AnswerFilter) ([]store.Answer, error) {
-	return nil, nil
-}
-
-func (emptySource) Exam(_ context.Context, id int64) (store.Exam, error) {
-	return store.Exam{}, fmt.Errorf("exam %d: %w", id, store.ErrNotFound)
 }

@@ -18,7 +18,6 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
 	"github.com/aleemkin/ankitool/internal/ankiconnect/ankiconnecttest"
-	"github.com/aleemkin/ankitool/internal/store"
 )
 
 // syncBuffer is a bytes.Buffer safe for concurrent writes and reads.
@@ -139,45 +138,5 @@ func TestMCPRejectsArguments(t *testing.T) {
 	code, out, _ := runWith(t, nil, "mcp", "extra")
 	if code != exitUsage || out != "" {
 		t.Fatalf("code %d, stdout %q; want %d and no output", code, out, exitUsage)
-	}
-}
-
-func TestLazyExams(t *testing.T) {
-	ctx := context.Background()
-	path := filepath.Join(t.TempDir(), "sub", "exams.db")
-	l := &lazyExams{path: path}
-	t.Cleanup(func() { _ = l.Close() })
-
-	exams, err := l.RecentExams(ctx, 5)
-	if err != nil || len(exams) != 0 {
-		t.Fatalf("missing database: %v, %v; want no exams", exams, err)
-	}
-	if answers, err := l.Answers(ctx, store.AnswerFilter{}); err != nil || len(answers) != 0 {
-		t.Fatalf("missing database: %v, %v; want no answers", answers, err)
-	}
-	if _, err := os.Stat(path); !errors.Is(err, fs.ErrNotExist) {
-		t.Fatalf("database was created: %v", err)
-	}
-
-	// An exam taken while the server runs shows up on the next call.
-	st, err := store.Open(path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := st.StartExam(ctx, "deck:Redis", 3, time.Now()); err != nil {
-		t.Fatal(err)
-	}
-	if err := st.Close(); err != nil {
-		t.Fatal(err)
-	}
-	exams, err = l.RecentExams(ctx, 5)
-	if err != nil || len(exams) != 1 || exams[0].Query != "deck:Redis" {
-		t.Fatalf("got %v, %v; want the new exam", exams, err)
-	}
-	if err := l.Close(); err != nil {
-		t.Fatal(err)
-	}
-	if err := l.Close(); err != nil {
-		t.Fatalf("second close: %v", err)
 	}
 }
