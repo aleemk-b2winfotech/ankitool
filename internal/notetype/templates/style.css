@@ -1,0 +1,29 @@
+.card {
+  font-family: system-ui, sans-serif;
+  font-size: 18px;
+  line-height: 1.5;
+  text-align: left;
+  color: black;
+  background-color: white;
+}
+
+.ankitool-compare {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.ankitool-col {
+  flex: 1;
+  min-width: 260px;
+}
+
+.ankitool-mine {
+  white-space: pre-wrap;
+}
+
+.nightMode .card,
+.night_mode .card {
+  color: #eee;
+  background-color: #2f2f31;
+}

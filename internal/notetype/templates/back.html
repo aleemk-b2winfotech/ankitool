@@ -1,0 +1,23 @@
+{{Front}}
+
+<hr id="answer">
+
+<div class="ankitool-compare">
+  <div class="ankitool-col">
+    <h4>Your answer</h4>
+    <div id="ankitool-mine" class="ankitool-mine"></div>
+  </div>
+  <div class="ankitool-col">
+    <h4>Correct answer</h4>
+    {{Back}}
+  </div>
+</div>
+
+<script>
+  (function () {
+    var mine = "";
+    try { mine = sessionStorage.getItem("ankitool-answer") || ""; } catch (e) {}
+    var el = document.getElementById("ankitool-mine");
+    el.textContent = mine || "(nothing typed)";
+  })();
+</script>

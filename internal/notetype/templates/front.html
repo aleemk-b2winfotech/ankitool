@@ -1,0 +1,17 @@
+{{Front}}
+
+<textarea id="ankitool-answer" rows="8" style="width:100%; box-sizing:border-box;"
+  placeholder="Type your answer…"></textarea>
+
+<script>
+  (function () {
+    var box = document.getElementById("ankitool-answer");
+    try { sessionStorage.removeItem("ankitool-answer"); } catch (e) {}
+    box.addEventListener("input", function () {
+      try { sessionStorage.setItem("ankitool-answer", box.value); } catch (e) {}
+    });
+    // Best effort: keep keys typed in the box from reaching the reviewer
+    // page. Verify in your Anki version that Space and Enter type normally.
+    box.addEventListener("keydown", function (e) { e.stopPropagation(); });
+  })();
+</script>
