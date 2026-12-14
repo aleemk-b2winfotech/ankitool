@@ -172,4 +172,12 @@ func (s *Server) addTools() {
 			"scheduling state and its most recent reviews (newest first).",
 		Annotations: readOnly("Read card"),
 	}, s.readCard)
+
+	mcp.AddTool(s.mcp, &mcp.Tool{
+		Name: "exam_results",
+		Description: "Recent written exams taken with `ankitool exam`, newest first: date, search query, " +
+			"whether it was finished, counts, score, and the questions answered wrongly or partially " +
+			"with what the user typed. With deck, only that deck's questions are counted.",
+		Annotations: readOnly("Exam results"),
+	}, s.examResults)
 }
