@@ -85,8 +85,9 @@ configured endpoint.
 
 ## Data flow of an exam
 
-1. `exam` runs an Anki search (`findCards`) and fetches cards (`cardsInfo`,
-   `notesInfo`) in batches of 100.
+1. `exam` runs an Anki search (`findCards`), shuffles the IDs, and fetches
+   cards (`cardsInfo`, `notesInfo`) in batches of 50 until it has enough
+   usable questions.
 2. Cards a terminal cannot show (cloze, image occlusion, image-only) are
    skipped and counted.
 3. Each answer is written to `exams.db` as soon as it is graded, with a copy
@@ -100,7 +101,7 @@ configured endpoint.
 |---|---|
 | `golang.org/x/net/html` | HTML parsing maintained by the Go team |
 | `modernc.org/sqlite` | SQLite without cgo: plain `go build` everywhere |
-| `charmbracelet/bubbletea`, `bubbles` | mature terminal UI with a multi-line textarea |
+| `charm.land/bubbletea/v2`, `bubbles/v2`, `lipgloss/v2` | mature terminal UI with a multi-line textarea (v1 is deprecated upstream) |
 | `modelcontextprotocol/go-sdk` | the official MCP SDK for Go |
 
 Everything else is the standard library.
