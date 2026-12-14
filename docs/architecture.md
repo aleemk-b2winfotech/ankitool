@@ -60,12 +60,42 @@ internal/portinfo         which process holds a TCP port (Linux)
 Dependency rules:
 
 - `internal/*` packages never import `cmd/`.
-- Lower layers (`ankiconnect`, `cardtext`, `store`, `config`, `portinfo`) do
-  not import each other, except `config` using `ankiconnect.DefaultURL`.
+- Lower layers (`ankiconnect`, `cardtext`, `store`, `config`, `portinfo`)
+  import nothing but `ankiconnect`'s types: `cardtext` reads
+  `ankiconnect.CardInfo`, and `config` uses `ankiconnect.DefaultURL`.
+- `mcpserver` imports `config` only for the names of environment variables,
+  so its error hints never drift from what ankitool reads.
 - Feature packages (`exam`, `report`, `mcpserver`, `notetype`) declare small
   interfaces for what they need from Anki or the store ("accept interfaces,
   return structs"), so they can be tested with fakes.
 - Only `cmd/ankitool` wires concrete types together.
+
+Imports, lower layers at the bottom (no cycles; Go would reject them):
+
+```
+cmd/ankitool ─► exam/tui ─► exam ─┐
+     │                            ├─► cardtext ─┐
+     ├────────► mcpserver ────────┤             ├─► ankiconnect
+     │                 └─► notetype ────────────┘
+     ├────────► report ───────────┴─► store
+     └────────► config, portinfo
+```
+
+### One rule, one place
+
+Rules that more than one feature depends on live in a single lower-layer
+function, so the exam screen, `ankitool report` and the MCP server can never
+disagree:
+
+| Rule | Defined in | Used by |
+|---|---|---|
+| Score = (correct + ½ partial) / graded, from 0 to 1 | `store.Tally` | exam, report, mcpserver |
+| A card's question, answer and kind | `cardtext.FromCard` | exam, mcpserver |
+| A deck name as a literal Anki search | `ankiconnect.DeckSearch` | exam, mcpserver |
+| Whether `ANKICONNECT_URL` is on this machine | `config.IsLocal` | `ankitool port` |
+
+When a second package needs one of these, it calls the function instead of
+copying it.
 
 ## Error model
 
