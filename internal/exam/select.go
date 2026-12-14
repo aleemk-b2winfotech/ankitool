@@ -33,9 +33,8 @@ var ErrNoSource = errors.New("exam: a deck or a query is required")
 
 // Query combines a deck name and an Anki search into one search. A deck alone
 // gives `deck:"NAME"`; a query alone is used as is; both give
-// `deck:"NAME" (QUERY)`. In the deck name, characters that Anki's search
-// treats specially (`\`, `"`, `*`, `_`) are escaped so the name matches
-// literally.
+// `deck:"NAME" (QUERY)`. The deck name is escaped by
+// [ankiconnect.DeckSearch], so it matches literally.
 func Query(deck, query string) (string, error) {
 	deck, query = strings.TrimSpace(deck), strings.TrimSpace(query)
 	switch {
@@ -44,16 +43,12 @@ func Query(deck, query string) (string, error) {
 	case deck == "":
 		return query, nil
 	}
-	d := `deck:"` + escapeSearch(deck) + `"`
+	d := ankiconnect.DeckSearch(deck)
 	if query == "" {
 		return d, nil
 	}
 	return d + " (" + query + ")", nil
 }
-
-var searchEscaper = strings.NewReplacer(`\`, `\\`, `"`, `\"`, `*`, `\*`, `_`, `\_`)
-
-func escapeSearch(s string) string { return searchEscaper.Replace(s) }
 
 // Options controls question selection.
 type Options struct {

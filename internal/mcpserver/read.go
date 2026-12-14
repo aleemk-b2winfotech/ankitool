@@ -122,7 +122,7 @@ func (s *Server) deckSchedule(ctx context.Context, _ *mcp.CallToolRequest, in de
 		}
 	}
 
-	scope := deckSearch(in.Deck)
+	scope := ankiconnect.DeckSearch(in.Deck)
 	counts := []struct {
 		query string
 		dst   *int

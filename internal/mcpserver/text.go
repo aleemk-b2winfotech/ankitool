@@ -26,14 +26,6 @@ func preview(s string, n int) string {
 	return strings.TrimRight(string(r[:n-1]), " ") + "…"
 }
 
-// deckSearch returns an Anki search term matching deck and its subdecks.
-// The name is quoted, and characters that are special inside a quoted Anki
-// search (\ " * _) are escaped, so it matches the deck literally.
-func deckSearch(deck string) string {
-	r := strings.NewReplacer(`\`, `\\`, `"`, `\"`, `*`, `\*`, `_`, `\_`)
-	return `deck:"` + r.Replace(deck) + `"`
-}
-
 // textToHTML makes plain text safe to store in an Anki field: HTML special
 // characters are escaped, so they are shown literally and cannot inject
 // markup or scripts, and newlines become <br>.

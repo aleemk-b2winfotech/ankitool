@@ -37,22 +37,6 @@ func TestPreview(t *testing.T) {
 	}
 }
 
-func TestDeckSearch(t *testing.T) {
-	tests := []struct{ deck, want string }{
-		{"Redis", `deck:"Redis"`},
-		{"Redis::AOF", `deck:"Redis::AOF"`},
-		{"My Deck", `deck:"My Deck"`},
-		{`Say "hi"`, `deck:"Say \"hi\""`},
-		{`a\b`, `deck:"a\\b"`},
-		{"x*y_z", `deck:"x\*y\_z"`},
-	}
-	for _, tt := range tests {
-		if got := deckSearch(tt.deck); got != tt.want {
-			t.Errorf("deckSearch(%q) = %s; want %s", tt.deck, got, tt.want)
-		}
-	}
-}
-
 func TestTextToHTML(t *testing.T) {
 	tests := []struct{ in, want string }{
 		{"plain", "plain"},
