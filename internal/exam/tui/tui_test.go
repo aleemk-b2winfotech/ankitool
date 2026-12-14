@@ -53,10 +53,9 @@ func newHarness(t *testing.T, limit time.Duration, opts Options) *harness {
 	}
 	m := New(context.Background(), exam.NewSession(st, sel, limit, clk.now), opts)
 	h := &harness{t: t, m: m, st: st, clk: clk, f: f}
-	if m.Init() == nil {
-		t.Fatal("Init returned no command")
+	if cmd := m.Init(); cmd == nil || m.Err() != nil {
+		t.Fatalf("Init: cmd %v, err %v", cmd, m.Err())
 	}
-	h.send(startMsg{})
 	return h
 }
 
@@ -394,7 +393,7 @@ func TestStartFailure(t *testing.T) {
 	}
 	defer st.Close()
 	m := New(context.Background(), exam.NewSession(st, exam.Selection{}, 0, time.Now), Options{})
-	if _, cmd := m.Update(startMsg{}); !isQuit(cmd) || !errors.Is(m.Err(), exam.ErrNoQuestions) {
+	if cmd := m.Init(); !isQuit(cmd) || !errors.Is(m.Err(), exam.ErrNoQuestions) {
 		t.Fatalf("err = %v", m.Err())
 	}
 }
@@ -451,5 +450,33 @@ func TestCheckTerminal(t *testing.T) {
 		if err := CheckTerminal(c.in, c.out); !errors.Is(err, ErrNotTerminal) {
 			t.Fatalf("CheckTerminal(%T, %T) = %v; want ErrNotTerminal", c.in, c.out, err)
 		}
+	}
+}
+
+func TestRunWithScriptedInput(t *testing.T) {
+	st, err := store.Open(":memory:")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer st.Close()
+	sel := exam.Selection{Query: "deck:D", Requested: 2, Questions: []exam.Question{
+		{CardID: 1, NoteID: 1, Question: "q1", Answer: "a1"},
+		{CardID: 2, NoteID: 2, Question: "q2", Answer: "a2"},
+	}}
+	sess := exam.NewSession(st, sel, 0, time.Now)
+	m := New(context.Background(), sess, Options{TagMode: exam.TagNo})
+	// Type an answer, reveal with ctrl+s (0x13), grade; twice; then quit.
+	in := strings.NewReader("hi\x133" + "yo\x131" + "q")
+	var out bytes.Buffer
+	if err := Run(context.Background(), m, in, &out); err != nil {
+		t.Fatal(err)
+	}
+	sum := m.Summary()
+	if !sum.Finished || sum.Correct != 1 || sum.Wrong != 1 || m.Stopped() {
+		t.Fatalf("summary = %+v, stopped %v", sum, m.Stopped())
+	}
+	as, err := st.Answers(context.Background(), store.AnswerFilter{ExamIDs: []int64{sess.ExamID()}})
+	if err != nil || len(as) != 2 || as[0].Typed != "hi" || as[1].Typed != "yo" {
+		t.Fatalf("answers = %+v, %v", as, err)
 	}
 }

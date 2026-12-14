@@ -49,7 +49,6 @@ const (
 
 // Messages used internally.
 type (
-	startMsg   struct{}
 	tickMsg    time.Time
 	tagDoneMsg struct{ err error }
 )
@@ -77,8 +76,8 @@ type Model struct {
 	stopped bool   // the user quit before the end
 }
 
-// New returns the interface for sess. The exam is recorded as started when
-// the first question is shown, i.e. when the program starts.
+// New returns the interface for sess. The exam is recorded as started by
+// Init, when the first question is shown.
 func New(ctx context.Context, sess *exam.Session, opts Options) *Model {
 	if opts.TagMode == "" {
 		opts.TagMode = exam.TagNo
@@ -94,9 +93,14 @@ func New(ctx context.Context, sess *exam.Session, opts Options) *Model {
 	return m
 }
 
-// Init starts the exam, the clock and the cursor.
+// Init starts the exam, the clock and the cursor. The exam is started
+// synchronously so that no key can be handled before it is recorded.
 func (m *Model) Init() tea.Cmd {
-	return tea.Batch(func() tea.Msg { return startMsg{} }, tick(), textarea.Blink)
+	if err := m.sess.Start(m.ctx); err != nil {
+		m.err = err
+		return tea.Quit
+	}
+	return tea.Batch(tick(), textarea.Blink)
 }
 
 func tick() tea.Cmd {
@@ -128,12 +132,6 @@ func (m *Model) Tagged() (int, error) {
 // Update handles a message.
 func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
-	case startMsg:
-		if err := m.sess.Start(m.ctx); err != nil {
-			m.err = err
-			return m, tea.Quit
-		}
-		return m, nil
 	case tickMsg:
 		if m.phase == phaseDone {
 			return m, nil

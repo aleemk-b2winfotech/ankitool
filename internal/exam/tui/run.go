@@ -13,7 +13,7 @@ import (
 
 // ErrNotTerminal means the exam was started without an interactive
 // terminal, e.g. with input or output redirected.
-var ErrNotTerminal = errors.New("exam needs an interactive terminal (stdin and stdout must be a TTY)")
+var ErrNotTerminal = errors.New("an interactive terminal is required (stdin and stdout must be a TTY)")
 
 // CheckTerminal returns ErrNotTerminal unless both in and out are terminals.
 func CheckTerminal(in io.Reader, out io.Writer) error {
