@@ -5,11 +5,13 @@ package config
 import (
 	"errors"
 	"fmt"
+	"net"
 	"net/url"
 	"os"
 	"path/filepath"
 	"runtime"
 	"strconv"
+	"strings"
 
 	"github.com/aleemkin/ankitool/internal/ankiconnect"
 )
@@ -79,6 +81,21 @@ func Port(raw string) (int, error) {
 		return 0, fmt.Errorf("URL %q has an invalid port", raw)
 	}
 	return n, nil
+}
+
+// IsLocal reports whether the http(s) URL raw points to this machine's
+// loopback interface (localhost, 127.0.0.0/8 or ::1), and returns its host.
+func IsLocal(raw string) (host string, ok bool) {
+	u, err := url.Parse(raw)
+	if err != nil {
+		return "", false
+	}
+	host = u.Hostname()
+	if strings.EqualFold(strings.TrimSuffix(host, "."), "localhost") {
+		return host, true
+	}
+	ip := net.ParseIP(host)
+	return host, ip != nil && ip.IsLoopback()
 }
 
 // defaultDBPath follows each platform's convention for application data:
