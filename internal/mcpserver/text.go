@@ -2,13 +2,11 @@ package mcpserver
 
 import (
 	"html"
-	"slices"
 	"strings"
 	"time"
 	"unicode/utf8"
 
 	"github.com/aleemkin/ankitool/internal/ankiconnect"
-	"github.com/aleemkin/ankitool/internal/cardtext"
 )
 
 // previewLen is the maximum length, in characters, of question and typed
@@ -33,69 +31,6 @@ func textToHTML(s string) string {
 	s = strings.ReplaceAll(s, "\r\n", "\n")
 	s = html.EscapeString(s)
 	return strings.ReplaceAll(s, "\n", "<br>")
-}
-
-// namedField is one note field converted to text.
-type namedField struct {
-	Name string `json:"name"`
-	Text string `json:"text"`
-}
-
-// orderedFields returns a note's fields as text, in the note type's order.
-func orderedFields(fields map[string]ankiconnect.Field) []namedField {
-	type kv struct {
-		name string
-		f    ankiconnect.Field
-	}
-	all := make([]kv, 0, len(fields))
-	for name, f := range fields {
-		all = append(all, kv{name, f})
-	}
-	slices.SortFunc(all, func(a, b kv) int { return a.f.Order - b.f.Order })
-	out := make([]namedField, len(all))
-	for i, x := range all {
-		out[i] = namedField{Name: x.name, Text: cardtext.ToText(x.f.Value)}
-	}
-	return out
-}
-
-// answerSeparator is where Anki's standard templates split the question
-// from the answer in the rendered answer side.
-const answerSeparator = "<hr id=answer>"
-
-// cardSides returns a card's question and answer as plain text, plus any
-// further non-empty fields.
-//
-// For the first card of a note (ord 0) the first field is the question and
-// the second the answer, which avoids template markup. Other cards (for
-// example the reverse card of "Basic (and reversed card)") and notes without
-// fields fall back to the rendered sides.
-func cardSides(c ankiconnect.CardInfo) (question, answer string, other []namedField) {
-	if c.Ord == 0 && len(c.Fields) > 0 {
-		fs := orderedFields(c.Fields)
-		question = fs[0].Text
-		if len(fs) > 1 {
-			answer = fs[1].Text
-		}
-		for _, f := range fs[min(2, len(fs)):] {
-			if f.Text != "" {
-				other = append(other, f)
-			}
-		}
-		return question, answer, other
-	}
-	question = cardtext.ToText(c.Question)
-	a := c.Answer
-	if _, after, ok := strings.Cut(a, answerSeparator); ok {
-		a = after
-	}
-	return question, cardtext.ToText(a), nil
-}
-
-// questionText returns a card's question side as plain text.
-func questionText(c ankiconnect.CardInfo) string {
-	q, _, _ := cardSides(c)
-	return q
 }
 
 // cardTypeWord names a card type (CardInfo.Type).

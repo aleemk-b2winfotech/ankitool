@@ -116,8 +116,8 @@ suspended, buried, preview), `interval`, `due`, `factor`, `reps`, `lapses`,
 seconds}]`.
 
 For the first card of a note the question and answer are its first and second
-fields; for other cards (such as a reversed card) they come from the rendered
-card.
+fields; for the second card (such as a reversed card) they are swapped. Other
+cards fall back to the rendered card. `ankitool exam` reads cards the same way.
 
 Units: `interval` is in days; negative values are seconds (learning). `due`
 is Anki's raw value: queue position for new cards, day number for review

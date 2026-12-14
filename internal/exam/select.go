@@ -1,7 +1,6 @@
 package exam
 
 import (
-	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -176,60 +175,30 @@ func fetchQuestions(ctx context.Context, anki Anki, batch []int64, need int, sel
 	return qs, nil
 }
 
-// questionFromCard builds a question from a card's note fields. It returns a
-// non-empty skip reason if the card cannot be asked in a text exam.
-//
-// The rendered Question/Answer HTML is deliberately not used: it contains the
-// note type's template markup and scripts.
+// questionFromCard builds a question from a card. It returns a non-empty
+// skip reason if the card cannot be asked in a text exam.
 func questionFromCard(c ankiconnect.CardInfo) (Question, string) {
-	fields := sortedFields(c.Fields)
-	// Cloze and image occlusion notes are recognised from any field, whatever
-	// the card's template.
-	if k := cardtext.Classify(c.Model, fields...); k == cardtext.KindCloze || k == cardtext.KindImageOcclusion {
-		return Question{}, k.String()
-	}
-	if len(fields) < 2 {
+	card := cardtext.FromCard(c)
+	switch {
+	case card.Kind == cardtext.KindCloze || card.Kind == cardtext.KindImageOcclusion:
+		return Question{}, card.Kind.String()
+	case card.Rendered:
+		// Rendered sides carry template text; only field-based cards are asked.
 		return Question{}, SkipUnsupported
+	case card.Kind != cardtext.KindText:
+		return Question{}, card.Kind.String()
+	case card.Question == "":
+		return Question{}, SkipEmpty
 	}
-	var qHTML, aHTML string
-	switch c.Ord {
-	case 0:
-		qHTML, aHTML = fields[0], fields[1]
-	case 1: // reversed card
-		qHTML, aHTML = fields[1], fields[0]
-	default:
-		return Question{}, SkipUnsupported
-	}
-	if k := cardtext.Classify(c.Model, qHTML, aHTML); k != cardtext.KindText {
-		return Question{}, k.String()
-	}
-	q := Question{
+	return Question{
 		CardID:   c.CardID,
 		NoteID:   c.NoteID,
 		Deck:     c.Deck,
 		Model:    c.Model,
-		Question: cardtext.ToText(qHTML),
-		Answer:   cardtext.ToText(aHTML),
+		Question: card.Question,
+		Answer:   card.Answer,
 		Interval: c.Interval,
 		Reps:     c.Reps,
 		Lapses:   c.Lapses,
-	}
-	if q.Question == "" {
-		return Question{}, SkipEmpty
-	}
-	return q, ""
-}
-
-// sortedFields returns the field values ordered by Field.Order.
-func sortedFields(m map[string]ankiconnect.Field) []string {
-	fs := make([]ankiconnect.Field, 0, len(m))
-	for _, f := range m {
-		fs = append(fs, f)
-	}
-	slices.SortFunc(fs, func(a, b ankiconnect.Field) int { return cmp.Compare(a.Order, b.Order) })
-	out := make([]string, len(fs))
-	for i, f := range fs {
-		out[i] = f.Value
-	}
-	return out
+	}, ""
 }
