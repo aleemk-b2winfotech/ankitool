@@ -4,7 +4,6 @@ import (
 	"html"
 	"strings"
 	"time"
-	"unicode/utf8"
 
 	"github.com/aleemkin/ankitool/internal/ankiconnect"
 )
@@ -12,17 +11,6 @@ import (
 // previewLen is the maximum length, in characters, of question and typed
 // answer previews.
 const previewLen = 200
-
-// preview returns s on one line, shortened to at most n characters with a
-// trailing ellipsis when cut.
-func preview(s string, n int) string {
-	s = strings.Join(strings.Fields(s), " ")
-	if utf8.RuneCountInString(s) <= n {
-		return s
-	}
-	r := []rune(s)
-	return strings.TrimRight(string(r[:n-1]), " ") + "…"
-}
 
 // textToHTML makes plain text safe to store in an Anki field: HTML special
 // characters are escaped, so they are shown literally and cannot inject

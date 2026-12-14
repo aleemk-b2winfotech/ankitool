@@ -11,6 +11,8 @@ import (
 	"text/tabwriter"
 	"time"
 	"unicode/utf8"
+
+	"github.com/aleemkin/ankitool/internal/cardtext"
 )
 
 // Layout of the text output.
@@ -273,9 +275,9 @@ func (t *textWriter) examView(r Report) {
 		status = "finished " + e.FinishedAt.Format(dateLayout)
 	}
 	t.printf("Exam %d, started %s, %s\n\n", e.ID, e.StartedAt.Format(dateLayout), status)
-	t.printf("Query    %s\n", truncate(e.Query, width-9))
+	t.printf("Query    %s\n", cardtext.Shorten(e.Query, width-9))
 	if r.Filter.Deck != "" {
-		t.printf("Deck     %s (and subdecks)\n", truncate(r.Filter.Deck, width-24))
+		t.printf("Deck     %s (and subdecks)\n", cardtext.Shorten(r.Filter.Deck, width-24))
 	}
 	t.overview(e.Counts, e.TotalMs, r.Time)
 
@@ -290,15 +292,15 @@ func (t *textWriter) examView(r Report) {
 			head += "  KNOWN BUT MISSED"
 		}
 		head += "  "
-		t.println(head + truncate(q.Deck, width-utf8.RuneCountInString(head)))
+		t.println(head + cardtext.Shorten(q.Deck, width-utf8.RuneCountInString(head)))
 		typed := q.Typed
 		if strings.TrimSpace(typed) == "" {
 			typed = "(nothing typed)"
 		}
 		const label = 9 // len("correct: ")
-		t.printf("%s%-*s%s\n", indent, label, "Q:", truncate(q.Question, width-len(indent)-label))
-		t.printf("%s%-*s%s\n", indent, label, "typed:", truncate(typed, width-len(indent)-label))
-		t.printf("%s%-*s%s\n", indent, label, "correct:", truncate(q.CorrectAnswer, width-len(indent)-label))
+		t.printf("%s%-*s%s\n", indent, label, "Q:", cardtext.Shorten(q.Question, width-len(indent)-label))
+		t.printf("%s%-*s%s\n", indent, label, "typed:", cardtext.Shorten(typed, width-len(indent)-label))
+		t.printf("%s%-*s%s\n", indent, label, "correct:", cardtext.Shorten(q.CorrectAnswer, width-len(indent)-label))
 	}
 
 	if len(r.KnownButMissed) > 0 {
@@ -338,9 +340,9 @@ func (tb *table) add(cells ...string) {
 			row[i] = cells[i]
 		}
 		if m := tb.cols[i].max; m > 0 {
-			row[i] = truncate(row[i], m)
+			row[i] = cardtext.Shorten(row[i], m)
 		} else {
-			row[i] = clean(row[i])
+			row[i] = cardtext.OneLine(row[i])
 		}
 	}
 	tb.rows = append(tb.rows, row)
@@ -368,7 +370,7 @@ func (tb *table) write(w io.Writer) error {
 		for i, s := range cells {
 			switch {
 			case i == last:
-				b.WriteString(truncate(s, room))
+				b.WriteString(cardtext.Shorten(s, room))
 				b.WriteByte('\n')
 				continue
 			case tb.cols[i].right:
@@ -402,24 +404,6 @@ func (tb *table) write(w io.Writer) error {
 	}
 	_, err := io.WriteString(w, strings.Join(out, ""))
 	return err
-}
-
-// clean collapses runs of whitespace, newlines and tabs included, into
-// single spaces.
-func clean(s string) string { return strings.Join(strings.Fields(s), " ") }
-
-// truncate cleans s and shortens it to at most n characters, marking the
-// cut with an ellipsis.
-func truncate(s string, n int) string {
-	s = clean(s)
-	if utf8.RuneCountInString(s) <= n {
-		return s
-	}
-	if n <= 1 {
-		return ellipsis
-	}
-	r := []rune(s)
-	return strings.TrimRight(string(r[:n-1]), " ") + ellipsis
 }
 
 // wrap joins words with spaces into lines of at most n characters. A word

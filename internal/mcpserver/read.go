@@ -155,7 +155,7 @@ func (s *Server) deckSchedule(ctx context.Context, _ *mcp.CallToolRequest, in de
 	for _, c := range cards[:min(maxLapseCards, len(cards))] {
 		out.MostLapses = append(out.MostLapses, lapseCard{
 			CardID:   c.CardID,
-			Question: preview(cardtext.FromCard(c).Question, previewLen),
+			Question: cardtext.Shorten(cardtext.FromCard(c).Question, previewLen),
 			Lapses:   c.Lapses,
 			Interval: c.Interval,
 		})
@@ -221,7 +221,7 @@ func (s *Server) findCards(ctx context.Context, _ *mcp.CallToolRequest, in findC
 		out.Cards = append(out.Cards, cardSummary{
 			CardID:   c.CardID,
 			Deck:     c.Deck,
-			Question: preview(cardtext.FromCard(c).Question, previewLen),
+			Question: cardtext.Shorten(cardtext.FromCard(c).Question, previewLen),
 			State:    queueWord(c.Queue),
 			Interval: c.Interval,
 			Due:      c.Due,

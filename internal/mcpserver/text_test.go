@@ -6,36 +6,10 @@ import (
 	"fmt"
 	"strings"
 	"testing"
-	"unicode/utf8"
 
 	"github.com/aleemkin/ankitool/internal/ankiconnect"
 	"github.com/aleemkin/ankitool/internal/notetype"
 )
-
-func TestPreview(t *testing.T) {
-	tests := []struct {
-		in   string
-		n    int
-		want string
-	}{
-		{"short", 10, "short"},
-		{"  spread \n over\tlines ", 50, "spread over lines"},
-		{"exactly10!", 10, "exactly10!"},
-		{"one two three four", 10, "one two t…"},
-		{"one two   three", 9, "one two…"},
-		{"ééééééééééé", 5, "éééé…"},
-		{"", 5, ""},
-	}
-	for _, tt := range tests {
-		got := preview(tt.in, tt.n)
-		if got != tt.want {
-			t.Errorf("preview(%q, %d) = %q; want %q", tt.in, tt.n, got, tt.want)
-		}
-		if utf8.RuneCountInString(got) > tt.n {
-			t.Errorf("preview(%q, %d) is longer than %d", tt.in, tt.n, tt.n)
-		}
-	}
-}
 
 func TestTextToHTML(t *testing.T) {
 	tests := []struct{ in, want string }{

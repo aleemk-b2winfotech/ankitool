@@ -139,29 +139,6 @@ func TestWriteTextGolden(t *testing.T) {
 	}
 }
 
-func TestTruncate(t *testing.T) {
-	tests := []struct {
-		in   string
-		n    int
-		want string
-	}{
-		{"short", 10, "short"},
-		{"exactly10!", 10, "exactly10!"},
-		{"one two three", 8, "one two…"},
-		{"one two three", 9, "one two…"},
-		{"  a\n\tb  ", 10, "a b"},
-		{"héllo wörld", 6, "héllo…"},
-		{"abc", 1, "…"},
-		{"abc", 0, "…"},
-		{"", 0, ""},
-	}
-	for _, tt := range tests {
-		if got := truncate(tt.in, tt.n); got != tt.want {
-			t.Errorf("truncate(%q, %d) = %q; want %q", tt.in, tt.n, got, tt.want)
-		}
-	}
-}
-
 func TestFormat(t *testing.T) {
 	nan := 0.0
 	nan /= nan

@@ -7,6 +7,7 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
+	"github.com/aleemkin/ankitool/internal/cardtext"
 	"github.com/aleemkin/ankitool/internal/store"
 )
 
@@ -129,8 +130,8 @@ func summarize(e store.Exam, answers []store.Answer) examSummary {
 			Result:   string(a.Result),
 			CardID:   a.CardID,
 			Deck:     a.Deck,
-			Question: preview(a.Question, previewLen),
-			Typed:    preview(a.Typed, previewLen),
+			Question: cardtext.Shorten(a.Question, previewLen),
+			Typed:    cardtext.Shorten(a.Typed, previewLen),
 		})
 	}
 	sum.Correct, sum.Partial, sum.Wrong, sum.Skipped = tally.Correct, tally.Partial, tally.Wrong, tally.Skipped
