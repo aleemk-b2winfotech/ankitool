@@ -1,0 +1,37 @@
+Exam 2, started 2026-12-03 10:00, finished 2026-12-03 10:05
+
+Query    deck:Redis is:due -tag:leech prop:ivl>=21 (tag:persistence OR tag:repl…
+Answers  4: 2 correct, 0 partial, 1 wrong, 1 skipped
+Score    67% over 3 graded answers
+Time     2m05s in total; 31s average, 28s median per question
+
+QUESTIONS
+  1. wrong     1m00s  ivl 46d    KNOWN BUT MISSED  Redis::Persistence::AOF::Rew…
+     Q:       Explain, in detail, what happens to the AOF file when BGREWRITEAO…
+     typed:   It forks and the child writes a new file; the parent buffers the…
+     correct: The child rewrites the dataset into a temporary file. Meanwhile t…
+  2. skipped     40s  ivl 6d     Redis::Basics
+     Q:       Question about card C
+     typed:   (nothing typed)
+     correct: Answer C
+  3. correct     10s  ivl 60d    Redis::AOF
+     Q:       Question about card A
+     typed:   typed
+     correct: Answer A
+  4. correct     15s  ivl 25d    Redis::Basics
+     Q:       Question about card E
+     typed:   typed
+     correct: Answer E
+
+KNOWN BUT MISSED (interval >= 21d, wrong or partial)
+IVL  RESULT  EXAM  DECK              QUESTION
+46d  wrong      2  Redis::Persiste…  Explain, in detail, what happens to the AO…
+To review them, search in Anki's browser, tag the notes exam-weak and
+study them in a filtered deck (search: tag:exam-weak):
+  nid:1020
+
+WEAKEST DECKS
+SCORE  ANS  MISSED  DECK
+   0%    1       1  Redis::Persistence::AOF::Rewrite
+ 100%    1       0  Redis::AOF
+ 100%    2       0  Redis::Basics
