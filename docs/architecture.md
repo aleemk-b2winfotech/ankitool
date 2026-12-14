@@ -47,7 +47,7 @@ cmd/ankitool              CLI entry point: one file per subcommand
 internal/config           settings from environment variables
 internal/ankiconnect      typed AnkiConnect client and error model
   └─ ankiconnecttest      in-memory fake AnkiConnect for tests
-internal/cardtext         card HTML → terminal text; card classification
+internal/cardtext         card HTML → terminal text; card classification; shortening
 internal/notetype         embedded "Basic (long answer)" note type
 internal/store            exam database (SQLite, pure Go)
 internal/exam             card selection and exam session logic
@@ -77,7 +77,8 @@ cmd/ankitool ─► exam/tui ─► exam ─┐
      │                            ├─► cardtext ─┐
      ├────────► mcpserver ────────┤             ├─► ankiconnect
      │                 └─► notetype ────────────┘
-     ├────────► report ───────────┴─► store
+     ├────────► report ───────────┤
+     │                            └─► store
      └────────► config, portinfo
 ```
 
@@ -93,6 +94,8 @@ disagree:
 | A card's question, answer and kind | `cardtext.FromCard` | exam, mcpserver |
 | A deck name as a literal Anki search | `ankiconnect.DeckSearch` | exam, mcpserver |
 | Whether `ANKICONNECT_URL` is on this machine | `config.IsLocal` | `ankitool port` |
+| A missing exam database reads as empty and is not created | `store.Reader` | `ankitool report`, `ankitool mcp` |
+| Text shortened to one line for display, ending in "…" | `cardtext.Shorten` | report, mcpserver |
 
 When a second package needs one of these, it calls the function instead of
 copying it.
