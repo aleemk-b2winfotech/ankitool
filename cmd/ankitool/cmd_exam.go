@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"flag"
 	"fmt"
 	"maps"
 	"slices"
@@ -39,7 +38,7 @@ func runExam(ctx context.Context, a *app, args []string) error {
 	if err != nil {
 		return usagef("exam: --tag-weak: %v", err)
 	}
-	if !flagSet(fs, "seed") {
+	if !flagGiven(fs, "seed") {
 		*seed = uint64(time.Now().UnixNano())
 	}
 	if err := tui.CheckTerminal(a.io.In, a.io.Out); err != nil {
@@ -78,13 +77,6 @@ func runExam(ctx context.Context, a *app, args []string) error {
 		fmt.Fprintf(a.io.Out, "Repeat this question order with --seed %d.\n", *seed)
 	}
 	return runErr
-}
-
-// flagSet reports whether the named flag was given on the command line.
-func flagSet(fs *flag.FlagSet, name string) bool {
-	set := false
-	fs.Visit(func(f *flag.Flag) { set = set || f.Name == name })
-	return set
 }
 
 // leftOut describes skipped cards, e.g. "; left out: 3 cloze, 1 media".

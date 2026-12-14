@@ -3,7 +3,6 @@ package main
 import (
 	"context"
 	"errors"
-	"flag"
 	"fmt"
 	"io/fs"
 	"os"
@@ -31,7 +30,7 @@ func runReport(ctx context.Context, a *app, args []string) error {
 		return usagef("report: --exam must be a positive exam ID, not %d", *examID)
 	case *mature < 1:
 		return usagef("report: --mature must be at least 1 day, not %d", *mature)
-	case *examID != 0 && flagSet(fset, "last"):
+	case *examID != 0 && flagGiven(fset, "last"):
 		return usagef("report: --last and --exam cannot be used together")
 	}
 
@@ -77,13 +76,6 @@ func openReportSource(a *app) (report.Source, func(), error) {
 		return nil, nil, fmt.Errorf("open exam database: %w", err)
 	}
 	return s, func() { _ = s.Close() }, nil
-}
-
-// flagSet reports whether the flag name was given on the command line.
-func flagSet(fset *flag.FlagSet, name string) bool {
-	found := false
-	fset.Visit(func(f *flag.Flag) { found = found || f.Name == name })
-	return found
 }
 
 // emptySource is an exam database without exams.
