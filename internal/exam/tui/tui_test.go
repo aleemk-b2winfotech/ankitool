@@ -406,19 +406,19 @@ func TestReport(t *testing.T) {
 	}{
 		{
 			name: "finished",
-			sum: exam.Summary{ExamID: 4, Questions: 4, Answered: 4, Correct: 2, Partial: 1, Wrong: 0, Skipped: 1,
+			sum: exam.Summary{ExamID: 4, Questions: 4, Answered: 4, Tally: store.Tally{Correct: 2, Partial: 1, Wrong: 0, Skipped: 1},
 				Elapsed: 83 * time.Second, Finished: true, SkippedCards: map[string]int{"media": 1, "cloze": 3}},
 			want: []string{"Exam #4 finished in 01:23.", "Score: 83% (2 correct, 1 partial, 0 wrong)",
 				"Answered 4 of 4 questions, skipped 1.", "3 cloze, 1 media"},
 		},
 		{
 			name: "timed out",
-			sum:  exam.Summary{ExamID: 5, Questions: 9, Answered: 1, Wrong: 1, Elapsed: time.Hour + 2*time.Second, Finished: true, TimedOut: true},
+			sum:  exam.Summary{ExamID: 5, Questions: 9, Answered: 1, Tally: store.Tally{Wrong: 1}, Elapsed: time.Hour + 2*time.Second, Finished: true, TimedOut: true},
 			want: []string{"Exam #5: time ran out after 1:00:02.", "Score: 0%"},
 		},
 		{
 			name: "stopped",
-			sum:  exam.Summary{ExamID: 6, Questions: 9, Answered: 1, Skipped: 1},
+			sum:  exam.Summary{ExamID: 6, Questions: 9, Answered: 1, Tally: store.Tally{Skipped: 1}},
 			want: []string{"stays unfinished", "Score: none"},
 		},
 	}

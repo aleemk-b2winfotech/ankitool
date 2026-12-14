@@ -133,8 +133,8 @@ mistakes, more_mistakes}]`.
 
 - `graded` counts correct, partial and wrong answers; skipped ones are not
   graded.
-- `score` is the percentage of graded answers that were right, with partial
-  answers counting half (0 if nothing was graded).
+- `score` is `(correct + 0.5 × partial) / graded`, from 0 to 1 — the same
+  number `ankitool report --json` gives. It is `null` if nothing was graded.
 - `mistakes` lists up to 20 wrong or partial answers per exam:
   `{position, result, card_id, deck, question, typed}`, with previews of at
   most 200 characters. `more_mistakes` counts the rest.

@@ -137,10 +137,10 @@ func (c *Counts) add(r store.Result) {
 
 // finish computes Graded and Score from the tallies.
 func (c *Counts) finish() {
-	c.Graded = c.Correct + c.Partial + c.Wrong
+	t := store.Tally{Correct: c.Correct, Partial: c.Partial, Wrong: c.Wrong, Skipped: c.Skipped}
+	c.Graded = t.Graded()
 	c.Score = nil
-	if c.Graded > 0 {
-		s := (float64(c.Correct) + 0.5*float64(c.Partial)) / float64(c.Graded)
+	if s, ok := t.Score(); ok {
 		c.Score = &s
 	}
 }
