@@ -48,3 +48,16 @@ func TestPort(t *testing.T) {
 		}
 	}
 }
+
+func TestIsLocal(t *testing.T) {
+	for raw, want := range map[string]bool{
+		"http://localhost:8765": true, "http://LOCALHOST:8765": true, "http://localhost.:8765": true,
+		"http://127.0.0.1:8765": true, "http://127.1.2.3": true, "http://[::1]:8765": true,
+		"http://192.0.2.10:9999": false, "http://0.0.0.0:8765": false, "https://anki.example.com": false,
+		"://bad": false,
+	} {
+		if _, got := IsLocal(raw); got != want {
+			t.Errorf("IsLocal(%q) = %v, want %v", raw, got, want)
+		}
+	}
+}

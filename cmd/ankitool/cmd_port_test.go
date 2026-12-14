@@ -79,17 +79,6 @@ func TestPortNonLoopback(t *testing.T) {
 	}
 }
 
-func TestIsLoopback(t *testing.T) {
-	for host, want := range map[string]bool{
-		"localhost": true, "LOCALHOST": true, "127.0.0.1": true, "127.1.2.3": true, "::1": true,
-		"192.0.2.10": false, "0.0.0.0": false, "anki.example.com": false, "": false,
-	} {
-		if got := isLoopback(host); got != want {
-			t.Errorf("isLoopback(%q) = %v, want %v", host, got, want)
-		}
-	}
-}
-
 func TestConfirmed(t *testing.T) {
 	for in, want := range map[string]bool{
 		"y\n": true, "YES\n": true, " yes \n": true, "y": true, //nolint:gocritic // surrounding spaces are the point of this case

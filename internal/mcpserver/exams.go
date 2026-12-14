@@ -3,7 +3,6 @@ package mcpserver
 import (
 	"context"
 	"fmt"
-	"math"
 	"strings"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -33,16 +32,16 @@ type mistake struct {
 }
 
 type examSummary struct {
-	ID       int64   `json:"id"`
-	Date     string  `json:"date" jsonschema:"when the exam started (RFC 3339, UTC)"`
-	Query    string  `json:"query" jsonschema:"Anki search the questions were drawn from"`
-	Finished bool    `json:"finished" jsonschema:"false if the exam was interrupted"`
-	Graded   int     `json:"graded" jsonschema:"answers graded correct, partial or wrong"`
-	Correct  int     `json:"correct"`
-	Partial  int     `json:"partial"`
-	Wrong    int     `json:"wrong"`
-	Skipped  int     `json:"skipped"`
-	Score    float64 `json:"score" jsonschema:"percent of graded answers that were right, partial counting half; 0 when nothing was graded"`
+	ID       int64    `json:"id"`
+	Date     string   `json:"date" jsonschema:"when the exam started (RFC 3339, UTC)"`
+	Query    string   `json:"query" jsonschema:"Anki search the questions were drawn from"`
+	Finished bool     `json:"finished" jsonschema:"false if the exam was interrupted"`
+	Graded   int      `json:"graded" jsonschema:"answers graded correct, partial or wrong"`
+	Correct  int      `json:"correct"`
+	Partial  int      `json:"partial"`
+	Wrong    int      `json:"wrong"`
+	Skipped  int      `json:"skipped"`
+	Score    *float64 `json:"score" jsonschema:"(correct + 0.5*partial) / graded, from 0 to 1, as in ankitool report; null when nothing was graded"`
 	// Mistakes lists wrong and partial answers in question order.
 	Mistakes     []mistake `json:"mistakes" jsonschema:"wrong and partial answers, at most 20"`
 	MoreMistakes int       `json:"more_mistakes,omitempty" jsonschema:"wrong or partial answers not listed"`
@@ -115,17 +114,9 @@ func summarize(e store.Exam, answers []store.Answer) examSummary {
 		Finished: e.Finished(),
 		Mistakes: []mistake{},
 	}
+	var tally store.Tally
 	for _, a := range answers {
-		switch a.Result {
-		case store.Correct:
-			sum.Correct++
-		case store.Partial:
-			sum.Partial++
-		case store.Wrong:
-			sum.Wrong++
-		case store.Skipped:
-			sum.Skipped++
-		}
+		tally.Add(a.Result)
 		if a.Result != store.Wrong && a.Result != store.Partial {
 			continue
 		}
@@ -142,10 +133,10 @@ func summarize(e store.Exam, answers []store.Answer) examSummary {
 			Typed:    preview(a.Typed, previewLen),
 		})
 	}
-	sum.Graded = sum.Correct + sum.Partial + sum.Wrong
-	if sum.Graded > 0 {
-		pct := (float64(sum.Correct) + float64(sum.Partial)/2) / float64(sum.Graded) * 100
-		sum.Score = math.Round(pct*10) / 10
+	sum.Correct, sum.Partial, sum.Wrong, sum.Skipped = tally.Correct, tally.Partial, tally.Wrong, tally.Skipped
+	sum.Graded = tally.Graded()
+	if score, ok := tally.Score(); ok {
+		sum.Score = &score
 	}
 	return sum
 }

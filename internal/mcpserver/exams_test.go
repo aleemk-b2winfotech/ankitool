@@ -80,7 +80,7 @@ func TestExamResults(t *testing.T) {
 		}
 		redis := out.Exams[2]
 		if redis.Date != "2026-03-01T09:00:00Z" || !redis.Finished || redis.Graded != 3 || redis.Correct != 1 ||
-			redis.Partial != 1 || redis.Wrong != 1 || redis.Skipped != 1 || redis.Score != 50 {
+			redis.Partial != 1 || redis.Wrong != 1 || redis.Skipped != 1 || redis.Score == nil || *redis.Score != 0.5 {
 			t.Errorf("redis exam = %+v", redis)
 		}
 		if len(redis.Mistakes) != 2 {
@@ -93,7 +93,7 @@ func TestExamResults(t *testing.T) {
 		if !strings.HasPrefix(m.Question, "Question B long") || len([]rune(m.Question)) > previewLen {
 			t.Errorf("question preview = %q", m.Question)
 		}
-		if out.Exams[1].Finished || out.Exams[1].Score != 100 {
+		if out.Exams[1].Finished || out.Exams[1].Score == nil || *out.Exams[1].Score != 1 {
 			t.Errorf("go exam = %+v", out.Exams[1])
 		}
 	})
@@ -111,7 +111,7 @@ func TestExamResults(t *testing.T) {
 			t.Fatalf("got %d exams; want 2", len(out.Exams))
 		}
 		mixed := out.Exams[0]
-		if mixed.Graded != 1 || mixed.Wrong != 1 || mixed.Score != 0 || len(mixed.Mistakes) != 1 {
+		if mixed.Graded != 1 || mixed.Wrong != 1 || mixed.Score == nil || *mixed.Score != 0 || len(mixed.Mistakes) != 1 {
 			t.Errorf("mixed exam counted other decks: %+v", mixed)
 		}
 		out = callOK[examResultsOutput](t, cs, "exam_results", map[string]any{"deck": "Redis", "last": 1})

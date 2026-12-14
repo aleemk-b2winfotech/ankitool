@@ -217,16 +217,7 @@ func (s *Session) Summary() Summary {
 		SkippedCards: maps.Clone(s.sel.Skipped),
 	}
 	for _, r := range s.results {
-		switch r {
-		case store.Correct:
-			sum.Correct++
-		case store.Partial:
-			sum.Partial++
-		case store.Wrong:
-			sum.Wrong++
-		case store.Skipped:
-			sum.Skipped++
-		}
+		sum.Add(r)
 	}
 	return sum
 }
@@ -239,11 +230,8 @@ type Summary struct {
 	Questions int
 	// Answered counts questions graded or skipped.
 	Answered int
-	Correct  int
-	Partial  int
-	Wrong    int
-	// Skipped counts questions skipped during the exam.
-	Skipped int
+	// Tally counts the answers by result and gives Graded and Score.
+	store.Tally
 	Elapsed time.Duration
 	// Finished is true when every question was answered or the time ran out.
 	Finished bool
@@ -252,17 +240,4 @@ type Summary struct {
 	// SkippedCards counts cards left out of the exam because a terminal
 	// cannot show them, by reason (see Selection.Skipped).
 	SkippedCards map[string]int
-}
-
-// Graded is the number of questions graded correct, partial or wrong.
-func (s Summary) Graded() int { return s.Correct + s.Partial + s.Wrong }
-
-// Score is (correct + 0.5·partial) / graded, between 0 and 1. Skipped
-// questions do not count. ok is false when nothing was graded.
-func (s Summary) Score() (score float64, ok bool) {
-	g := s.Graded()
-	if g == 0 {
-		return 0, false
-	}
-	return (float64(s.Correct) + 0.5*float64(s.Partial)) / float64(g), true
 }

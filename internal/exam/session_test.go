@@ -276,26 +276,3 @@ func TestSessionWeakNotes(t *testing.T) {
 		t.Fatalf("WeakNotes = %v; want [2]", got)
 	}
 }
-
-func TestSummaryScore(t *testing.T) {
-	tests := []struct {
-		name string
-		sum  Summary
-		want float64
-		ok   bool
-	}{
-		{"nothing graded", Summary{Skipped: 3}, 0, false},
-		{"all correct", Summary{Correct: 4}, 1, true},
-		{"all wrong", Summary{Wrong: 2}, 0, true},
-		{"partial counts half", Summary{Partial: 2}, 0.5, true},
-		{"skipped excluded", Summary{Correct: 1, Partial: 1, Wrong: 2, Skipped: 10}, 0.375, true},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			got, ok := tt.sum.Score()
-			if got != tt.want || ok != tt.ok {
-				t.Fatalf("Score() = %v, %v; want %v, %v", got, ok, tt.want, tt.ok)
-			}
-		})
-	}
-}

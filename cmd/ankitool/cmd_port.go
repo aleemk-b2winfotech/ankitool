@@ -6,8 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"net"
-	"net/url"
 	"os"
 	"os/user"
 	"runtime"
@@ -37,7 +35,7 @@ func runPort(ctx context.Context, a *app, args []string) error {
 	if err != nil {
 		return err
 	}
-	if host := urlHost(a.cfg.AnkiURL); !isLoopback(host) {
+	if host, ok := config.IsLocal(a.cfg.AnkiURL); !ok {
 		return fmt.Errorf("port: %s points to %s; the port check only works for a local AnkiConnect (localhost, 127.0.0.1 or ::1)",
 			config.EnvURL, host)
 	}
@@ -148,24 +146,6 @@ func confirmed(r io.Reader) bool {
 		return true
 	}
 	return false
-}
-
-// urlHost returns the host of a URL already validated by config.Port.
-func urlHost(raw string) string {
-	u, err := url.Parse(raw)
-	if err != nil {
-		return ""
-	}
-	return u.Hostname()
-}
-
-// isLoopback reports whether host names this machine's loopback interface.
-func isLoopback(host string) bool {
-	if strings.EqualFold(strings.TrimSuffix(host, "."), "localhost") {
-		return true
-	}
-	ip := net.ParseIP(host)
-	return ip != nil && ip.IsLoopback()
 }
 
 // userNames resolves UIDs to "name" or the number if unknown.

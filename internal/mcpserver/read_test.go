@@ -11,6 +11,7 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
 	"github.com/aleemkin/ankitool/internal/ankiconnect"
+	"github.com/aleemkin/ankitool/internal/cardtext"
 )
 
 func TestToolsAndInstructions(t *testing.T) {
@@ -231,7 +232,7 @@ func TestReadCard(t *testing.T) {
 	if out.Question != "What is AOF?" || out.Answer != "Append-only file\nlog of writes" {
 		t.Errorf("question %q, answer %q", out.Question, out.Answer)
 	}
-	if len(out.OtherFields) != 1 || out.OtherFields[0] != (namedField{Name: "Extra", Text: "see docs"}) {
+	if len(out.OtherFields) != 1 || out.OtherFields[0] != (cardtext.Field{Name: "Extra", Text: "see docs"}) {
 		t.Errorf("other fields = %+v", out.OtherFields)
 	}
 	if !slices.Equal(out.Tags, []string{"redis", "persistence"}) {
@@ -255,12 +256,10 @@ func TestReadCard(t *testing.T) {
 	}
 }
 
-func TestReadCardReverseUsesRenderedSides(t *testing.T) {
+func TestReadCardReverseSwapsFields(t *testing.T) {
 	f, cs := newFake(t, nil)
 	id := seedCard(f, "Words", "dog", "Hund", func(c *ankiconnect.CardInfo) {
 		c.Ord = 1
-		c.Question = "<style>.x{}</style><div>Hund</div>"
-		c.Answer = "<div>Hund</div>\n\n<hr id=answer>\n\n<div>dog</div>"
 	})
 	out := callOK[readCardOutput](t, cs, "read_card", map[string]any{"card_id": id})
 	if out.Question != "Hund" || out.Answer != "dog" || out.Tags == nil || out.Reviews == nil {

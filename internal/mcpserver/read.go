@@ -12,6 +12,7 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
 	"github.com/aleemkin/ankitool/internal/ankiconnect"
+	"github.com/aleemkin/ankitool/internal/cardtext"
 )
 
 // Limits on tool inputs.
@@ -122,7 +123,7 @@ func (s *Server) deckSchedule(ctx context.Context, _ *mcp.CallToolRequest, in de
 		}
 	}
 
-	scope := deckSearch(in.Deck)
+	scope := ankiconnect.DeckSearch(in.Deck)
 	counts := []struct {
 		query string
 		dst   *int
@@ -154,7 +155,7 @@ func (s *Server) deckSchedule(ctx context.Context, _ *mcp.CallToolRequest, in de
 	for _, c := range cards[:min(maxLapseCards, len(cards))] {
 		out.MostLapses = append(out.MostLapses, lapseCard{
 			CardID:   c.CardID,
-			Question: preview(questionText(c), previewLen),
+			Question: preview(cardtext.FromCard(c).Question, previewLen),
 			Lapses:   c.Lapses,
 			Interval: c.Interval,
 		})
@@ -220,7 +221,7 @@ func (s *Server) findCards(ctx context.Context, _ *mcp.CallToolRequest, in findC
 		out.Cards = append(out.Cards, cardSummary{
 			CardID:   c.CardID,
 			Deck:     c.Deck,
-			Question: preview(questionText(c), previewLen),
+			Question: preview(cardtext.FromCard(c).Question, previewLen),
 			State:    queueWord(c.Queue),
 			Interval: c.Interval,
 			Due:      c.Due,
@@ -244,23 +245,23 @@ type reviewEntry struct {
 }
 
 type readCardOutput struct {
-	CardID      int64         `json:"card_id"`
-	NoteID      int64         `json:"note_id"`
-	Deck        string        `json:"deck"`
-	Model       string        `json:"model" jsonschema:"note type name"`
-	Tags        []string      `json:"tags"`
-	Question    string        `json:"question" jsonschema:"question side as plain text"`
-	Answer      string        `json:"answer" jsonschema:"answer side as plain text"`
-	OtherFields []namedField  `json:"other_fields,omitempty" jsonschema:"further non-empty fields of the note, in order"`
-	Type        string        `json:"type" jsonschema:"new, learning, review or relearning"`
-	Queue       string        `json:"queue" jsonschema:"new, learning, review, day-learning, suspended, buried or preview"`
-	Interval    int           `json:"interval" jsonschema:"current interval in days; negative values are seconds (learning)"`
-	Due         int64         `json:"due" jsonschema:"Anki's raw due value: position for new cards, day number for review cards, Unix time for learning cards"`
-	Factor      int           `json:"factor" jsonschema:"ease factor in permille (2500 means 250%)"`
-	Reps        int           `json:"reps" jsonschema:"number of reviews"`
-	Lapses      int           `json:"lapses" jsonschema:"times the card was forgotten after being learned"`
-	ReviewCount int           `json:"review_count" jsonschema:"number of entries in the card's review log"`
-	Reviews     []reviewEntry `json:"reviews" jsonschema:"most recent reviews, newest first"`
+	CardID      int64            `json:"card_id"`
+	NoteID      int64            `json:"note_id"`
+	Deck        string           `json:"deck"`
+	Model       string           `json:"model" jsonschema:"note type name"`
+	Tags        []string         `json:"tags"`
+	Question    string           `json:"question" jsonschema:"question side as plain text"`
+	Answer      string           `json:"answer" jsonschema:"answer side as plain text"`
+	OtherFields []cardtext.Field `json:"other_fields,omitempty" jsonschema:"further non-empty fields of the note, in order"`
+	Type        string           `json:"type" jsonschema:"new, learning, review or relearning"`
+	Queue       string           `json:"queue" jsonschema:"new, learning, review, day-learning, suspended, buried or preview"`
+	Interval    int              `json:"interval" jsonschema:"current interval in days; negative values are seconds (learning)"`
+	Due         int64            `json:"due" jsonschema:"Anki's raw due value: position for new cards, day number for review cards, Unix time for learning cards"`
+	Factor      int              `json:"factor" jsonschema:"ease factor in permille (2500 means 250%)"`
+	Reps        int              `json:"reps" jsonschema:"number of reviews"`
+	Lapses      int              `json:"lapses" jsonschema:"times the card was forgotten after being learned"`
+	ReviewCount int              `json:"review_count" jsonschema:"number of entries in the card's review log"`
+	Reviews     []reviewEntry    `json:"reviews" jsonschema:"most recent reviews, newest first"`
 }
 
 func (s *Server) readCard(ctx context.Context, _ *mcp.CallToolRequest, in readCardInput) (*mcp.CallToolResult, readCardOutput, error) {
@@ -308,16 +309,16 @@ func (s *Server) readCard(ctx context.Context, _ *mcp.CallToolRequest, in readCa
 		})
 	}
 
-	q, a, other := cardSides(c)
+	card := cardtext.FromCard(c)
 	return nil, readCardOutput{
 		CardID:      c.CardID,
 		NoteID:      c.NoteID,
 		Deck:        c.Deck,
 		Model:       c.Model,
 		Tags:        tags,
-		Question:    q,
-		Answer:      a,
-		OtherFields: other,
+		Question:    card.Question,
+		Answer:      card.Answer,
+		OtherFields: card.Other,
 		Type:        cardTypeWord(c.Type),
 		Queue:       queueWord(c.Queue),
 		Interval:    c.Interval,
