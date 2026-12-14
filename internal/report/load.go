@@ -35,7 +35,8 @@ type Query struct {
 	// ExamID selects the single-exam view: that exam only, with every
 	// question listed in Report.Questions. Zero means the summary view.
 	ExamID int64
-	// Options tune the analysis. A zero Now is replaced by the current time.
+	// Options tune the analysis. A zero Now is replaced by the current time,
+	// to the second.
 	Options Options
 }
 
@@ -44,7 +45,7 @@ type Query struct {
 func Load(ctx context.Context, src Source, q Query) (Report, error) {
 	opts := q.Options
 	if opts.Now.IsZero() {
-		opts.Now = time.Now()
+		opts.Now = time.Now().Truncate(time.Second)
 	}
 	var (
 		exams   []store.Exam

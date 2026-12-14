@@ -11,16 +11,16 @@ ID  STARTED           ANS  SKIP  SCORE   TIME  AVG  QUERY
  1  2026-12-01 10:00    3     0    50%  2m20s  47s  deck:Redis
 
 KNOWN BUT MISSED (interval >= 21d, wrong or partial)
-IVL  RESULT  EXAM  DECK              QUESTION
-46d  wrong      2  Redis::Persiste…  Explain, in detail, what happens to the AO…
-45d  wrong      1  Redis::AOF        Question about card B
+IVL  RESULT  EXAM  DECK                  QUESTION
+46d  wrong      2  Redis::Persistence:…  Explain, in detail, what happens to th…
+45d  wrong      1  Redis::AOF            Question about card B
 To review them, search in Anki's browser, tag the notes exam-weak and
 study them in a filtered deck (search: tag:exam-weak):
   nid:1020
 
 REPEAT MISSES (wrong or partial in 2+ exams)
-MISSED  IVL  DECK              QUESTION
-2 of 2  46d  Redis::Persiste…  Explain, in detail, what happens to the AOF file…
+MISSED  IVL  DECK                  QUESTION
+2 of 2  46d  Redis::Persistence:…  Explain, in detail, what happens to the AOF…
 
 WEAKEST DECKS
 SCORE  ANS  MISSED  DECK

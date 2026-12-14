@@ -188,7 +188,7 @@ func (t *textWriter) knownButMissed(r Report) {
 	}
 	tb := newTable(
 		col{head: "IVL", right: true}, col{head: "RESULT"}, col{head: "EXAM", right: true},
-		col{head: "DECK", max: 16}, col{head: "QUESTION"},
+		col{head: "DECK", max: 20}, col{head: "QUESTION"},
 	)
 	for _, q := range r.KnownButMissed[:min(maxRows, len(r.KnownButMissed))] {
 		tb.add(formatDays(q.IntervalDays), string(q.Result), strconv.FormatInt(q.ExamID, 10), q.Deck, q.Question)
@@ -219,7 +219,7 @@ func (t *textWriter) repeatMisses(rm []RepeatMiss) {
 	}
 	tb := newTable(
 		col{head: "MISSED", right: true}, col{head: "IVL", right: true},
-		col{head: "DECK", max: 16}, col{head: "QUESTION"},
+		col{head: "DECK", max: 20}, col{head: "QUESTION"},
 	)
 	for _, m := range rm[:min(maxRows, len(rm))] {
 		tb.add(fmt.Sprintf("%d of %d", m.Misses, m.Exams), formatDays(m.IntervalDays), m.Deck, m.Question)
