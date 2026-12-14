@@ -1,0 +1,19 @@
+# Build output
+/ankitool
+/bin/
+/dist/
+
+# Test and coverage output
+*.out
+*.test
+coverage.*
+
+# Local databases
+*.db
+*.db-shm
+*.db-wal
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store
