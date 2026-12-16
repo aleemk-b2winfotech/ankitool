@@ -26,10 +26,10 @@ const (
 
 // CardInfo is one card with its scheduling state, as returned by cardsInfo.
 type CardInfo struct {
-	CardID int64  `json:"cardId"`
-	NoteID int64  `json:"note"`
-	Deck   string `json:"deckName"`
-	Model  string `json:"modelName"`
+	CardID   int64  `json:"cardId"`
+	NoteID   int64  `json:"note"`
+	Deck     string `json:"deckName"`
+	NoteType string `json:"modelName"`
 	// Ord is the card's template index within its note type (0 = first card).
 	Ord int `json:"ord"`
 	// Question and Answer are the rendered card sides as HTML, including any
@@ -52,11 +52,11 @@ type CardInfo struct {
 
 // NoteInfo is one note, as returned by notesInfo.
 type NoteInfo struct {
-	NoteID int64            `json:"noteId"`
-	Model  string           `json:"modelName"`
-	Tags   []string         `json:"tags"`
-	Fields map[string]Field `json:"fields"`
-	Cards  []int64          `json:"cards"`
+	NoteID   int64            `json:"noteId"`
+	NoteType string           `json:"modelName"`
+	Tags     []string         `json:"tags"`
+	Fields   map[string]Field `json:"fields"`
+	Cards    []int64          `json:"cards"`
 }
 
 // Review is one row of Anki's review log (revlog) for a card.
@@ -78,10 +78,10 @@ type Review struct {
 
 // Note is a note to add.
 type Note struct {
-	Deck   string
-	Model  string
-	Fields map[string]string
-	Tags   []string
+	Deck     string
+	NoteType string
+	Fields   map[string]string
+	Tags     []string
 }
 
 func (n Note) wire() map[string]any {
@@ -91,7 +91,7 @@ func (n Note) wire() map[string]any {
 	}
 	return map[string]any{
 		"deckName":  n.Deck,
-		"modelName": n.Model,
+		"modelName": n.NoteType,
 		"fields":    n.Fields,
 		"tags":      tags,
 		"options": map[string]any{
@@ -101,21 +101,23 @@ func (n Note) wire() map[string]any {
 	}
 }
 
-// Template is one card template of a note type.
-type Template struct {
-	Front string `json:"Front"`
-	Back  string `json:"Back"`
-}
-
-// CardTemplate is a named card template, used when creating a note type.
+// CardTemplate is one card template of a note type: the card's name and the
+// HTML of its front and back.
 type CardTemplate struct {
 	Name  string
 	Front string
 	Back  string
 }
 
-// Model is a note type to create.
-type Model struct {
+// templateSides is a card template as AnkiConnect sends it in modelTemplates
+// and expects it in updateModelTemplates: keyed by name, so without one.
+type templateSides struct {
+	Front string `json:"Front"`
+	Back  string `json:"Back"`
+}
+
+// NoteType is a note type to create.
+type NoteType struct {
 	Name      string
 	Fields    []string
 	CSS       string

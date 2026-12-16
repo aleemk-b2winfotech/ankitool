@@ -42,17 +42,17 @@ var ErrDiffers = errors.New("note type differs from ankitool's version; run `ank
 
 // Anki is the part of the AnkiConnect client this package needs.
 type Anki interface {
-	ModelNames(ctx context.Context) ([]string, error)
-	CreateModel(ctx context.Context, m ankiconnect.Model) error
-	ModelTemplates(ctx context.Context, model string) (map[string]ankiconnect.Template, error)
-	ModelStyling(ctx context.Context, model string) (string, error)
-	UpdateModelTemplates(ctx context.Context, model string, templates map[string]ankiconnect.Template) error
-	UpdateModelStyling(ctx context.Context, model, css string) error
+	NoteTypeNames(ctx context.Context) ([]string, error)
+	CreateNoteType(ctx context.Context, m ankiconnect.NoteType) error
+	NoteTypeTemplates(ctx context.Context, noteType string) (map[string]ankiconnect.CardTemplate, error)
+	NoteTypeStyling(ctx context.Context, noteType string) (string, error)
+	UpdateNoteTypeTemplates(ctx context.Context, noteType string, templates []ankiconnect.CardTemplate) error
+	UpdateNoteTypeStyling(ctx context.Context, noteType, css string) error
 }
 
-// Model returns the full note type definition embedded in the binary.
-func Model() ankiconnect.Model {
-	return ankiconnect.Model{
+// Embedded returns the full note type definition embedded in the binary.
+func Embedded() ankiconnect.NoteType {
+	return ankiconnect.NoteType{
 		Name:      Name,
 		Fields:    []string{FrontField, BackField},
 		CSS:       css,
@@ -78,18 +78,18 @@ func (s Status) String() string {
 
 // Inspect reports how Anki's note type compares with the embedded one.
 func Inspect(ctx context.Context, a Anki) (Status, error) {
-	names, err := a.ModelNames(ctx)
+	names, err := a.NoteTypeNames(ctx)
 	if err != nil {
 		return 0, err
 	}
 	if !slices.Contains(names, Name) {
 		return Missing, nil
 	}
-	tmpls, err := a.ModelTemplates(ctx, Name)
+	tmpls, err := a.NoteTypeTemplates(ctx, Name)
 	if err != nil {
 		return 0, err
 	}
-	style, err := a.ModelStyling(ctx, Name)
+	style, err := a.NoteTypeStyling(ctx, Name)
 	if err != nil {
 		return 0, err
 	}
@@ -110,7 +110,7 @@ func Ensure(ctx context.Context, a Anki) (created bool, err error) {
 	}
 	switch st {
 	case Missing:
-		if err := a.CreateModel(ctx, Model()); err != nil {
+		if err := a.CreateNoteType(ctx, Embedded()); err != nil {
 			return false, fmt.Errorf("create note type %q: %w", Name, err)
 		}
 		return true, nil
@@ -130,15 +130,14 @@ func Install(ctx context.Context, a Anki) (before Status, err error) {
 	}
 	switch before {
 	case Missing:
-		if err := a.CreateModel(ctx, Model()); err != nil {
+		if err := a.CreateNoteType(ctx, Embedded()); err != nil {
 			return before, fmt.Errorf("create note type %q: %w", Name, err)
 		}
 	case Different:
-		t := map[string]ankiconnect.Template{CardName: {Front: frontTemplate, Back: backTemplate}}
-		if err := a.UpdateModelTemplates(ctx, Name, t); err != nil {
+		if err := a.UpdateNoteTypeTemplates(ctx, Name, Embedded().Templates); err != nil {
 			return before, fmt.Errorf("update templates of %q: %w", Name, err)
 		}
-		if err := a.UpdateModelStyling(ctx, Name, css); err != nil {
+		if err := a.UpdateNoteTypeStyling(ctx, Name, css); err != nil {
 			return before, fmt.Errorf("update styling of %q: %w", Name, err)
 		}
 	}

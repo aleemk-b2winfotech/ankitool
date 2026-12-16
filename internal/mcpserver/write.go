@@ -105,7 +105,7 @@ func buildNote(in addCardInput) (ankiconnect.Note, error) {
 	if err != nil {
 		return zero, err
 	}
-	return ankiconnect.Note{Deck: deck, Model: notetype.Name, Fields: fields, Tags: tags}, nil
+	return ankiconnect.Note{Deck: deck, NoteType: notetype.Name, Fields: fields, Tags: tags}, nil
 }
 
 // noteTags validates the agent's tags and appends AgentTag. Duplicates are

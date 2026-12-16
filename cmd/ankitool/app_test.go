@@ -73,7 +73,7 @@ func TestSetupAndSync(t *testing.T) {
 	if code != exitOK || !strings.Contains(out, "Created") {
 		t.Fatalf("setup: code %d, out %q, err %q", code, out, errOut)
 	}
-	if _, ok := f.Models[notetype.Name]; !ok {
+	if _, ok := f.NoteTypes[notetype.Name]; !ok {
 		t.Fatal("setup did not create the note type")
 	}
 	if code, out, _ = runWith(t, env, "setup"); !strings.Contains(out, "up to date") {

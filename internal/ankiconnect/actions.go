@@ -54,8 +54,9 @@ func (c *Client) DeckStats(ctx context.Context, decks []string) ([]DeckStats, er
 	return out, nil
 }
 
-// ModelNames returns all note type names, sorted.
-func (c *Client) ModelNames(ctx context.Context) ([]string, error) {
+// NoteTypeNames returns all note type names, sorted (AnkiConnect's
+// modelNames).
+func (c *Client) NoteTypeNames(ctx context.Context) ([]string, error) {
 	var names []string
 	if err := c.Call(ctx, "modelNames", nil, &names); err != nil {
 		return nil, err
@@ -148,8 +149,8 @@ func (c *Client) AddTags(ctx context.Context, noteIDs []int64, tags []string) er
 	return c.Call(ctx, "addTags", map[string]any{"notes": noteIDs, "tags": strings.Join(tags, " ")}, nil)
 }
 
-// CreateModel creates a note type.
-func (c *Client) CreateModel(ctx context.Context, m Model) error {
+// CreateNoteType creates a note type (AnkiConnect's createModel).
+func (c *Client) CreateNoteType(ctx context.Context, m NoteType) error {
 	tmpls := make([]map[string]string, len(m.Templates))
 	for i, t := range m.Templates {
 		tmpls[i] = map[string]string{"Name": t.Name, "Front": t.Front, "Back": t.Back}
@@ -164,32 +165,45 @@ func (c *Client) CreateModel(ctx context.Context, m Model) error {
 	return c.Call(ctx, "createModel", params, nil)
 }
 
-// ModelTemplates returns a note type's card templates, keyed by card name.
-func (c *Client) ModelTemplates(ctx context.Context, model string) (map[string]Template, error) {
-	var out map[string]Template
-	err := c.Call(ctx, "modelTemplates", map[string]any{"modelName": model}, &out)
-	return out, err
+// NoteTypeTemplates returns a note type's card templates, keyed by card name
+// (AnkiConnect's modelTemplates).
+func (c *Client) NoteTypeTemplates(ctx context.Context, noteType string) (map[string]CardTemplate, error) {
+	var out map[string]templateSides
+	if err := c.Call(ctx, "modelTemplates", map[string]any{"modelName": noteType}, &out); err != nil {
+		return nil, err
+	}
+	tmpls := make(map[string]CardTemplate, len(out))
+	for name, t := range out {
+		tmpls[name] = CardTemplate{Name: name, Front: t.Front, Back: t.Back}
+	}
+	return tmpls, nil
 }
 
-// ModelStyling returns a note type's CSS.
-func (c *Client) ModelStyling(ctx context.Context, model string) (string, error) {
+// NoteTypeStyling returns a note type's CSS (AnkiConnect's modelStyling).
+func (c *Client) NoteTypeStyling(ctx context.Context, noteType string) (string, error) {
 	var out struct {
 		CSS string `json:"css"`
 	}
-	err := c.Call(ctx, "modelStyling", map[string]any{"modelName": model}, &out)
+	err := c.Call(ctx, "modelStyling", map[string]any{"modelName": noteType}, &out)
 	return out.CSS, err
 }
 
-// UpdateModelTemplates replaces the given card templates of a note type.
-// Changing template HTML does not touch scheduling or review history.
-func (c *Client) UpdateModelTemplates(ctx context.Context, model string, templates map[string]Template) error {
-	params := map[string]any{"model": map[string]any{"name": model, "templates": templates}}
+// UpdateNoteTypeTemplates replaces the given card templates of a note type,
+// matched by name (AnkiConnect's updateModelTemplates). Changing template
+// HTML does not touch scheduling or review history.
+func (c *Client) UpdateNoteTypeTemplates(ctx context.Context, noteType string, templates []CardTemplate) error {
+	sides := make(map[string]templateSides, len(templates))
+	for _, t := range templates {
+		sides[t.Name] = templateSides{Front: t.Front, Back: t.Back}
+	}
+	params := map[string]any{"model": map[string]any{"name": noteType, "templates": sides}}
 	return c.Call(ctx, "updateModelTemplates", params, nil)
 }
 
-// UpdateModelStyling replaces a note type's CSS.
-func (c *Client) UpdateModelStyling(ctx context.Context, model, css string) error {
-	params := map[string]any{"model": map[string]any{"name": model, "css": css}}
+// UpdateNoteTypeStyling replaces a note type's CSS (AnkiConnect's
+// updateModelStyling).
+func (c *Client) UpdateNoteTypeStyling(ctx context.Context, noteType, css string) error {
+	params := map[string]any{"model": map[string]any{"name": noteType, "css": css}}
 	return c.Call(ctx, "updateModelStyling", params, nil)
 }
 

@@ -28,10 +28,10 @@ func TestToText(t *testing.T) {
 
 func TestClassify(t *testing.T) {
 	cases := []struct {
-		name   string
-		model  string
-		fields []string
-		want   Kind
+		name     string
+		noteType string
+		fields   []string
+		want     Kind
 	}{
 		{"basic", "Basic", []string{"What is AOF?", "Append-only file"}, KindText},
 		{"cloze", "Cloze", []string{"Redis is {{c1::single-threaded}}", ""}, KindCloze},
@@ -42,7 +42,7 @@ func TestClassify(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			if got := Classify(tc.model, tc.fields...); got != tc.want {
+			if got := Classify(tc.noteType, tc.fields...); got != tc.want {
 				t.Errorf("Classify() = %v; want %v", got, tc.want)
 			}
 		})

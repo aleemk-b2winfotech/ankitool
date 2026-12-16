@@ -31,15 +31,14 @@ func TestEnsureCreatesWhenMissing(t *testing.T) {
 func TestEnsureRefusesToOverwrite(t *testing.T) {
 	ctx := context.Background()
 	f := ankiconnecttest.New(t)
-	f.AddModel(notetype.Name, []string{"Front", "Back"}, map[string]ankiconnect.Template{
-		notetype.CardName: {Front: "{{Front}} edited by hand", Back: "{{Back}}"},
-	})
+	f.AddNoteType(notetype.Name, []string{"Front", "Back"},
+		ankiconnect.CardTemplate{Name: notetype.CardName, Front: "{{Front}} edited by hand", Back: "{{Back}}"})
 
 	_, err := notetype.Ensure(ctx, f.Client())
 	if !errors.Is(err, notetype.ErrDiffers) {
 		t.Fatalf("Ensure() err = %v; want ErrDiffers", err)
 	}
-	if got := f.Models[notetype.Name].Templates[notetype.CardName].Front; got != "{{Front}} edited by hand" {
+	if got := f.NoteTypes[notetype.Name].Templates[notetype.CardName].Front; got != "{{Front}} edited by hand" {
 		t.Fatalf("Ensure() changed the template: %q", got)
 	}
 }
@@ -47,9 +46,8 @@ func TestEnsureRefusesToOverwrite(t *testing.T) {
 func TestInstallOverwrites(t *testing.T) {
 	ctx := context.Background()
 	f := ankiconnecttest.New(t)
-	f.AddModel(notetype.Name, []string{"Front", "Back"}, map[string]ankiconnect.Template{
-		notetype.CardName: {Front: "old", Back: "old"},
-	})
+	f.AddNoteType(notetype.Name, []string{"Front", "Back"},
+		ankiconnect.CardTemplate{Name: notetype.CardName, Front: "old", Back: "old"})
 
 	before, err := notetype.Install(ctx, f.Client())
 	if err != nil || before != notetype.Different {

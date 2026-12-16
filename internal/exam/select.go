@@ -63,11 +63,11 @@ type Options struct {
 
 // Question is one exam question, with plain-text copies of both sides.
 type Question struct {
-	CardID int64
-	NoteID int64
-	Deck   string
-	Model  string
-	Tags   []string
+	CardID   int64
+	NoteID   int64
+	Deck     string
+	NoteType string
+	Tags     []string
 	// Question and Answer are plain text converted from the note's fields.
 	Question string
 	Answer   string
@@ -194,7 +194,7 @@ func questionFromCard(c ankiconnect.CardInfo) (Question, string) {
 		CardID:   c.CardID,
 		NoteID:   c.NoteID,
 		Deck:     c.Deck,
-		Model:    c.Model,
+		NoteType: c.NoteType,
 		Question: card.Question,
 		Answer:   card.Answer,
 		Interval: c.Interval,

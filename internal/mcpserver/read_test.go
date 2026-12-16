@@ -226,7 +226,7 @@ func TestReadCard(t *testing.T) {
 	f.Unlock()
 
 	out := callOK[readCardOutput](t, cs, "read_card", map[string]any{"card_id": id, "reviews": 5})
-	if out.CardID != id || out.NoteID != noteID || out.Deck != "Redis" || out.Model != "Basic" {
+	if out.CardID != id || out.NoteID != noteID || out.Deck != "Redis" || out.NoteType != "Basic" {
 		t.Errorf("identity = %+v", out)
 	}
 	if out.Question != "What is AOF?" || out.Answer != "Append-only file\nlog of writes" {

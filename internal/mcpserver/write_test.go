@@ -54,15 +54,15 @@ func TestAddCard(t *testing.T) {
 
 			f.Lock()
 			defer f.Unlock()
-			if _, ok := f.Models[notetype.Name]; !ok {
+			if _, ok := f.NoteTypes[notetype.Name]; !ok {
 				t.Error("note type was not created")
 			}
 			n, ok := f.Notes[out.NoteID]
 			if !ok {
 				t.Fatalf("note %d not in Anki", out.NoteID)
 			}
-			if n.Model != notetype.Name || !slices.Equal(n.Tags, tt.wantTags) {
-				t.Errorf("note model %q, tags %v", n.Model, n.Tags)
+			if n.NoteType != notetype.Name || !slices.Equal(n.Tags, tt.wantTags) {
+				t.Errorf("note type %q, tags %v", n.NoteType, n.Tags)
 			}
 			if got := n.Fields[notetype.FrontField].Value; got != tt.wantFront {
 				t.Errorf("Front = %q; want %q", got, tt.wantFront)
@@ -155,8 +155,8 @@ func TestAddCardDuplicate(t *testing.T) {
 func TestAddCardNoteTypeDiffers(t *testing.T) {
 	f, cs := newFake(t, nil)
 	f.AddDeck("Redis")
-	custom := map[string]ankiconnect.Template{notetype.CardName: {Front: "{{Front}}", Back: "{{Back}}"}}
-	f.AddModel(notetype.Name, []string{notetype.FrontField, notetype.BackField}, custom)
+	custom := ankiconnect.CardTemplate{Name: notetype.CardName, Front: "{{Front}}", Back: "{{Back}}"}
+	f.AddNoteType(notetype.Name, []string{notetype.FrontField, notetype.BackField}, custom)
 
 	got := callErr(t, cs, "add_card", map[string]any{"deck": "Redis", "front": "q", "back": "a"})
 	if !strings.Contains(got, "ankitool setup") {
@@ -164,7 +164,7 @@ func TestAddCardNoteTypeDiffers(t *testing.T) {
 	}
 	f.Lock()
 	defer f.Unlock()
-	if f.Models[notetype.Name].Templates[notetype.CardName] != custom[notetype.CardName] {
+	if f.NoteTypes[notetype.Name].Templates[notetype.CardName] != custom {
 		t.Error("the user's note type was overwritten")
 	}
 	if len(f.Notes) != 0 {
@@ -172,19 +172,19 @@ func TestAddCardNoteTypeDiffers(t *testing.T) {
 	}
 }
 
-// flakyAnki fails ModelNames while fail is set and counts its calls.
+// flakyAnki fails NoteTypeNames while fail is set and counts its calls.
 type flakyAnki struct {
 	Anki
 	fail  atomic.Bool
 	calls atomic.Int32
 }
 
-func (a *flakyAnki) ModelNames(ctx context.Context) ([]string, error) {
+func (a *flakyAnki) NoteTypeNames(ctx context.Context) ([]string, error) {
 	a.calls.Add(1)
 	if a.fail.Load() {
 		return nil, &ankiconnect.TimeoutError{URL: "test", Err: errors.New("busy")}
 	}
-	return a.Anki.ModelNames(ctx)
+	return a.Anki.NoteTypeNames(ctx)
 }
 
 func TestAddCardEnsuresNoteTypeOnce(t *testing.T) {

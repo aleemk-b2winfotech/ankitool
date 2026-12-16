@@ -18,14 +18,15 @@ import (
 	"github.com/aleemkin/ankitool/internal/ankiconnect"
 )
 
-// Model is a note type held by the fake.
-type Model struct {
-	Fields    []string
-	CSS       string
-	Templates map[string]ankiconnect.Template
+// NoteType is a note type held by the fake.
+type NoteType struct {
+	Fields []string
+	CSS    string
+	// Templates are keyed by card name.
+	Templates map[string]ankiconnect.CardTemplate
 }
 
-// Fake is an in-memory AnkiConnect. Seed it with AddDeck, AddModel and
+// Fake is an in-memory AnkiConnect. Seed it with AddDeck, AddNoteType and
 // AddCard, then point an ankiconnect.Client at URL(). All fields may be read
 // after calls finish; take Lock/Unlock if a test reads them concurrently.
 type Fake struct {
@@ -34,11 +35,11 @@ type Fake struct {
 	// Key, when set, must be sent with every request.
 	Key string
 
-	Decks   []string
-	Models  map[string]Model
-	Cards   map[int64]ankiconnect.CardInfo
-	Notes   map[int64]ankiconnect.NoteInfo
-	Reviews map[int64][]ankiconnect.Review
+	Decks     []string
+	NoteTypes map[string]NoteType
+	Cards     map[int64]ankiconnect.CardInfo
+	Notes     map[int64]ankiconnect.NoteInfo
+	Reviews   map[int64][]ankiconnect.Review
 
 	// Queries maps an exact findCards query to its result, overriding the
 	// built-in matcher (which understands only deck:X and tag:X terms).
@@ -57,12 +58,12 @@ type Fake struct {
 func New(t testing.TB) *Fake {
 	t.Helper()
 	f := &Fake{
-		Models:  map[string]Model{},
-		Cards:   map[int64]ankiconnect.CardInfo{},
-		Notes:   map[int64]ankiconnect.NoteInfo{},
-		Reviews: map[int64][]ankiconnect.Review{},
-		Queries: map[string][]int64{},
-		nextID:  1_700_000_000_000,
+		NoteTypes: map[string]NoteType{},
+		Cards:     map[int64]ankiconnect.CardInfo{},
+		Notes:     map[int64]ankiconnect.NoteInfo{},
+		Reviews:   map[int64][]ankiconnect.Review{},
+		Queries:   map[string][]int64{},
+		nextID:    1_700_000_000_000,
 	}
 	f.srv = httptest.NewServer(http.HandlerFunc(f.serveHTTP))
 	t.Cleanup(f.srv.Close)
@@ -88,23 +89,31 @@ func (f *Fake) addDeckLocked(name string) {
 	}
 }
 
-// AddModel adds a note type with one template per entry in templates.
-func (f *Fake) AddModel(name string, fields []string, templates map[string]ankiconnect.Template) {
+// AddNoteType adds a note type with the given card templates.
+func (f *Fake) AddNoteType(name string, fields []string, templates ...ankiconnect.CardTemplate) {
 	f.Lock()
 	defer f.Unlock()
-	f.Models[name] = Model{Fields: fields, Templates: templates}
+	f.NoteTypes[name] = NoteType{Fields: fields, Templates: byName(templates)}
+}
+
+func byName(templates []ankiconnect.CardTemplate) map[string]ankiconnect.CardTemplate {
+	m := make(map[string]ankiconnect.CardTemplate, len(templates))
+	for _, t := range templates {
+		m[t.Name] = t
+	}
+	return m
 }
 
 // AddCard seeds a note with a single card (ord 0) and returns their IDs.
 // fields are given in field order as name/value pairs.
-func (f *Fake) AddCard(deck, model string, fields [][2]string, tags ...string) (cardID, noteID int64) {
+func (f *Fake) AddCard(deck, noteType string, fields [][2]string, tags ...string) (cardID, noteID int64) {
 	f.Lock()
 	defer f.Unlock()
 	f.addDeckLocked(deck)
-	return f.addNoteLocked(deck, model, fields, tags)
+	return f.addNoteLocked(deck, noteType, fields, tags)
 }
 
-func (f *Fake) addNoteLocked(deck, model string, fields [][2]string, tags []string) (int64, int64) {
+func (f *Fake) addNoteLocked(deck, noteType string, fields [][2]string, tags []string) (int64, int64) {
 	f.nextID++
 	noteID := f.nextID
 	f.nextID++
@@ -124,9 +133,9 @@ func (f *Fake) addNoteLocked(deck, model string, fields [][2]string, tags []stri
 	if tags == nil {
 		tags = []string{}
 	}
-	f.Notes[noteID] = ankiconnect.NoteInfo{NoteID: noteID, Model: model, Tags: slices.Clone(tags), Fields: nf, Cards: []int64{cardID}}
+	f.Notes[noteID] = ankiconnect.NoteInfo{NoteID: noteID, NoteType: noteType, Tags: slices.Clone(tags), Fields: nf, Cards: []int64{cardID}}
 	f.Cards[cardID] = ankiconnect.CardInfo{
-		CardID: cardID, NoteID: noteID, Deck: deck, Model: model,
+		CardID: cardID, NoteID: noteID, Deck: deck, NoteType: noteType,
 		Question: q, Answer: q + `<hr id=answer>` + a, Fields: nf,
 		Type: ankiconnect.CardTypeNew,
 	}
@@ -187,7 +196,7 @@ func (f *Fake) dispatch(action string, raw json.RawMessage) (any, error) {
 	case "deckNames":
 		return slices.Clone(f.Decks), nil
 	case "modelNames":
-		return slices.Sorted(maps.Keys(f.Models)), nil
+		return slices.Sorted(maps.Keys(f.NoteTypes)), nil
 	case "getDeckStats":
 		p, err := decode[struct{ Decks []string }](raw)
 		if err != nil {
@@ -257,7 +266,7 @@ func (f *Fake) dispatch(action string, raw json.RawMessage) (any, error) {
 		if err := f.checkNote(p.Note); err != nil {
 			return nil, err
 		}
-		m := f.Models[p.Note.ModelName]
+		m := f.NoteTypes[p.Note.ModelName]
 		fields := make([][2]string, len(m.Fields))
 		for i, name := range m.Fields {
 			fields[i] = [2]string{name, p.Note.Fields[name]}
@@ -290,28 +299,28 @@ func (f *Fake) dispatch(action string, raw json.RawMessage) (any, error) {
 			ModelName     string
 			InOrderFields []string
 			CSS           string
-			CardTemplates []struct{ Name, Front, Back string }
+			CardTemplates []ankiconnect.CardTemplate
 		}](raw)
 		if err != nil {
 			return nil, err
 		}
-		if _, ok := f.Models[p.ModelName]; ok {
-			return nil, fmt.Errorf("Model name already exists")
+		if _, ok := f.NoteTypes[p.ModelName]; ok {
+			return nil, fmt.Errorf("Model name already exists") //nolint:staticcheck // AnkiConnect's own message, copied verbatim
 		}
-		tm := map[string]ankiconnect.Template{}
-		for _, t := range p.CardTemplates {
-			tm[t.Name] = ankiconnect.Template{Front: t.Front, Back: t.Back}
-		}
-		f.Models[p.ModelName] = Model{Fields: p.InOrderFields, CSS: p.CSS, Templates: tm}
+		f.NoteTypes[p.ModelName] = NoteType{Fields: p.InOrderFields, CSS: p.CSS, Templates: byName(p.CardTemplates)}
 		return map[string]any{"name": p.ModelName}, nil
 	case "modelTemplates":
-		m, err := f.model(raw)
+		m, err := f.noteType(raw)
 		if err != nil {
 			return nil, err
 		}
-		return m.Templates, nil
+		out := map[string]map[string]string{}
+		for name, t := range m.Templates {
+			out[name] = map[string]string{"Front": t.Front, "Back": t.Back}
+		}
+		return out, nil
 	case "modelStyling":
-		m, err := f.model(raw)
+		m, err := f.noteType(raw)
 		if err != nil {
 			return nil, err
 		}
@@ -320,30 +329,32 @@ func (f *Fake) dispatch(action string, raw json.RawMessage) (any, error) {
 		p, err := decode[struct {
 			Model struct {
 				Name      string
-				Templates map[string]ankiconnect.Template
+				Templates map[string]struct{ Front, Back string }
 			}
 		}](raw)
 		if err != nil {
 			return nil, err
 		}
-		m, ok := f.Models[p.Model.Name]
+		m, ok := f.NoteTypes[p.Model.Name]
 		if !ok {
 			return nil, fmt.Errorf("model was not found: %s", p.Model.Name)
 		}
-		maps.Copy(m.Templates, p.Model.Templates)
-		f.Models[p.Model.Name] = m
+		for name, t := range p.Model.Templates {
+			m.Templates[name] = ankiconnect.CardTemplate{Name: name, Front: t.Front, Back: t.Back}
+		}
+		f.NoteTypes[p.Model.Name] = m
 		return nil, nil
 	case "updateModelStyling":
 		p, err := decode[struct{ Model struct{ Name, CSS string } }](raw)
 		if err != nil {
 			return nil, err
 		}
-		m, ok := f.Models[p.Model.Name]
+		m, ok := f.NoteTypes[p.Model.Name]
 		if !ok {
 			return nil, fmt.Errorf("model was not found: %s", p.Model.Name)
 		}
 		m.CSS = p.Model.CSS
-		f.Models[p.Model.Name] = m
+		f.NoteTypes[p.Model.Name] = m
 		return nil, nil
 	}
 	return nil, fmt.Errorf("unsupported action")
@@ -360,7 +371,7 @@ func (f *Fake) checkNote(n wireNote) error {
 	if !slices.Contains(f.Decks, n.DeckName) {
 		return fmt.Errorf("deck was not found: %s", n.DeckName)
 	}
-	m, ok := f.Models[n.ModelName]
+	m, ok := f.NoteTypes[n.ModelName]
 	if !ok {
 		return fmt.Errorf("model was not found: %s", n.ModelName)
 	}
@@ -368,21 +379,21 @@ func (f *Fake) checkNote(n wireNote) error {
 		return fmt.Errorf("cannot create note because it is empty")
 	}
 	for _, c := range f.Cards {
-		if c.Deck == n.DeckName && c.Model == n.ModelName && c.Fields[m.Fields[0]].Value == n.Fields[m.Fields[0]] {
+		if c.Deck == n.DeckName && c.NoteType == n.ModelName && c.Fields[m.Fields[0]].Value == n.Fields[m.Fields[0]] {
 			return fmt.Errorf("cannot create note because it is a duplicate")
 		}
 	}
 	return nil
 }
 
-func (f *Fake) model(raw json.RawMessage) (Model, error) {
+func (f *Fake) noteType(raw json.RawMessage) (NoteType, error) {
 	p, err := decode[struct{ ModelName string }](raw)
 	if err != nil {
-		return Model{}, err
+		return NoteType{}, err
 	}
-	m, ok := f.Models[p.ModelName]
+	m, ok := f.NoteTypes[p.ModelName]
 	if !ok {
-		return Model{}, fmt.Errorf("model was not found: %s", p.ModelName)
+		return NoteType{}, fmt.Errorf("model was not found: %s", p.ModelName)
 	}
 	return m, nil
 }
