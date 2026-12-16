@@ -119,7 +119,8 @@ search. If fewer usable cards match than `--count`, the exam is shorter.
 ## Where results go
 
 Every graded answer is written at once to the exam database
-(`~/.local/share/ankitool/exams.db`, or `$ANKITOOL_DB`), together with a
+(`$ANKITOOL_DB`; see [Configuration](../README.md#configuration) for each
+platform's default), together with a
 copy of the question and correct answer, what you typed, the grade, how long
 you took, and the card's interval, review count and lapses at that moment.
 Old exams therefore stay readable after you edit or delete cards. Nothing is

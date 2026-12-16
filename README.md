@@ -21,7 +21,7 @@ ankitool never changes your scheduling. Anki stays in charge; see [docs/architec
 
 - Anki desktop 2.1.50 or newer, running, with the [AnkiConnect](https://ankiweb.net/shared/info/2055492159)
   add-on (code `2055492159`).
-- Go 1.27 or newer to build from source.
+- Go 1.27.5 or newer to build from source.
 
 ## Install
 
@@ -56,7 +56,7 @@ Full setup, including the API key, sync and the agent: [docs/setup.md](docs/setu
 | `report` | Analyse past exams ([docs/report.md](docs/report.md)) |
 | `setup` | Create or update the `Basic (long answer)` note type |
 | `sync` | Sync Anki with AnkiWeb or your own sync server |
-| `port` | Show, and optionally stop, the program holding AnkiConnect's port ([docs/port.md](docs/port.md)) |
+| `port` | Show, and optionally stop, the program holding AnkiConnect's port; Linux only ([docs/port.md](docs/port.md)) |
 | `mcp` | Serve MCP over stdio for AI agents ([docs/mcp.md](docs/mcp.md)) |
 | `version` | Print the version |
 
@@ -70,7 +70,15 @@ Environment variables only; there is no config file.
 |---|---|---|
 | `ANKICONNECT_URL` | `http://127.0.0.1:8765` | AnkiConnect endpoint |
 | `ANKICONNECT_KEY` | (none) | AnkiConnect `apiKey`, if you set one (recommended) |
-| `ANKITOOL_DB` | `~/.local/share/ankitool/exams.db` | Exam database |
+| `ANKITOOL_DB` | see below | Exam database |
+
+The exam database defaults to your platform's application-data folder:
+
+| Platform | Default `ANKITOOL_DB` |
+|---|---|
+| Linux | `$XDG_DATA_HOME/ankitool/exams.db`, or `~/.local/share/ankitool/exams.db` if `XDG_DATA_HOME` is unset |
+| macOS | `~/Library/Application Support/ankitool/exams.db` |
+| Windows | `%LOCALAPPDATA%\ankitool\exams.db` |
 
 ## Use with an AI agent
 
