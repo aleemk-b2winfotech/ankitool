@@ -83,5 +83,6 @@ Create a filtered deck (Tools → Create Filtered Deck) with search
 
 - Anki keeps automatic backups; also export a `.colpkg` monthly
   (File → Export → "Anki Collection Package").
-- Copy `~/.local/share/ankitool/exams.db` somewhere safe. It is only written
-  by ankitool.
+- Copy the exam database somewhere safe (on Linux,
+  `~/.local/share/ankitool/exams.db`; other platforms are listed under
+  [Configuration](../README.md#configuration)). It is only written by ankitool.

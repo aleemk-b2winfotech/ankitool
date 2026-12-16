@@ -55,7 +55,7 @@ The server reads the same environment variables as the CLI:
 |---|---|---|
 | `ANKICONNECT_URL` | `http://127.0.0.1:8765` | AnkiConnect endpoint |
 | `ANKICONNECT_KEY` | (none) | AnkiConnect `apiKey` |
-| `ANKITOOL_DB` | `~/.local/share/ankitool/exams.db` | exam database (read only by this server) |
+| `ANKITOOL_DB` | per platform; see [Configuration](../README.md#configuration) | exam database (read only by this server) |
 
 stdout carries only MCP messages. Logs go to stderr; most clients show them in
 their MCP log.
