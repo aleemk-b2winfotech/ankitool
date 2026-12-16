@@ -248,7 +248,7 @@ type readCardOutput struct {
 	CardID      int64            `json:"card_id"`
 	NoteID      int64            `json:"note_id"`
 	Deck        string           `json:"deck"`
-	Model       string           `json:"model" jsonschema:"note type name"`
+	NoteType    string           `json:"model" jsonschema:"note type name"`
 	Tags        []string         `json:"tags"`
 	Question    string           `json:"question" jsonschema:"question side as plain text"`
 	Answer      string           `json:"answer" jsonschema:"answer side as plain text"`
@@ -314,7 +314,7 @@ func (s *Server) readCard(ctx context.Context, _ *mcp.CallToolRequest, in readCa
 		CardID:      c.CardID,
 		NoteID:      c.NoteID,
 		Deck:        c.Deck,
-		Model:       c.Model,
+		NoteType:    c.NoteType,
 		Tags:        tags,
 		Question:    card.Question,
 		Answer:      card.Answer,

@@ -23,23 +23,23 @@ func TestFromCard(t *testing.T) {
 	}{
 		{
 			name: "first card reads the fields",
-			card: ankiconnect.CardInfo{Model: "Basic", Fields: fields("Front", "<b>What</b> is AOF?", "Back", "Append-only file")},
+			card: ankiconnect.CardInfo{NoteType: "Basic", Fields: fields("Front", "<b>What</b> is AOF?", "Back", "Append-only file")},
 			want: Card{Question: "What is AOF?", Answer: "Append-only file"},
 		},
 		{
 			name: "second card swaps the fields",
-			card: ankiconnect.CardInfo{Model: "Basic (and reversed card)", Ord: 1, Fields: fields("Front", "dog", "Back", "Hund")},
+			card: ankiconnect.CardInfo{NoteType: "Basic (and reversed card)", Ord: 1, Fields: fields("Front", "dog", "Back", "Hund")},
 			want: Card{Question: "Hund", Answer: "dog"},
 		},
 		{
 			name: "further fields are kept when not empty",
-			card: ankiconnect.CardInfo{Model: "Basic+", Fields: fields("Front", "q", "Back", "a", "Empty", " ", "Extra", "see <i>docs</i>")},
+			card: ankiconnect.CardInfo{NoteType: "Basic+", Fields: fields("Front", "q", "Back", "a", "Empty", " ", "Extra", "see <i>docs</i>")},
 			want: Card{Question: "q", Answer: "a", Other: []Field{{Name: "Extra", Text: "see docs"}}},
 		},
 		{
 			name: "other cards use the rendered sides",
 			card: ankiconnect.CardInfo{
-				Model: "Custom", Ord: 2, Fields: fields("A", "x", "B", "y"),
+				NoteType: "Custom", Ord: 2, Fields: fields("A", "x", "B", "y"),
 				Question: "<style>.c{}</style><div>Rendered q</div>",
 				Answer:   "<div>Rendered q</div>\n<hr id=answer>\n<div>Rendered a</div>",
 			},
@@ -47,17 +47,17 @@ func TestFromCard(t *testing.T) {
 		},
 		{
 			name: "single-field notes use the rendered sides",
-			card: ankiconnect.CardInfo{Model: "One", Fields: fields("Only", "x"), Question: "q", Answer: "a"},
+			card: ankiconnect.CardInfo{NoteType: "One", Fields: fields("Only", "x"), Question: "q", Answer: "a"},
 			want: Card{Question: "q", Answer: "a", Rendered: true},
 		},
 		{
 			name: "cloze in any field",
-			card: ankiconnect.CardInfo{Model: "Cloze", Fields: fields("Text", "x", "Back Extra", "{{c1::y}}")},
+			card: ankiconnect.CardInfo{NoteType: "Cloze", Fields: fields("Text", "x", "Back Extra", "{{c1::y}}")},
 			want: Card{Question: "x", Answer: "{{c1::y}}", Kind: KindCloze},
 		},
 		{
 			name: "image-only question",
-			card: ankiconnect.CardInfo{Model: "Basic", Fields: fields("Front", `<img src="a.png">`, "Back", "a")},
+			card: ankiconnect.CardInfo{NoteType: "Basic", Fields: fields("Front", `<img src="a.png">`, "Back", "a")},
 			want: Card{Question: ImagePlaceholder, Answer: "a", Kind: KindMedia},
 		},
 	}

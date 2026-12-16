@@ -43,8 +43,8 @@ var clozeRE = regexp.MustCompile(`\{\{c\d+::`)
 // Classify decides the Kind of a card from its note type name and the raw
 // HTML of its fields. fields[0] must be the question side: a card whose
 // question is only images or sound is KindMedia even if its answer is text.
-func Classify(model string, fields ...string) Kind {
-	if strings.Contains(strings.ToLower(model), "image occlusion") {
+func Classify(noteType string, fields ...string) Kind {
+	if strings.Contains(strings.ToLower(noteType), "image occlusion") {
 		return KindImageOcclusion
 	}
 	for _, f := range fields {

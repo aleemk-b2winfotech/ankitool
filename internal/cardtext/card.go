@@ -76,9 +76,9 @@ func FromCard(c ankiconnect.CardInfo) Card {
 	for i, f := range fields {
 		values[i] = f.Value
 	}
-	card.Kind = Classify(c.Model, values...)
+	card.Kind = Classify(c.NoteType, values...)
 	if card.Kind != KindCloze && card.Kind != KindImageOcclusion {
-		card.Kind = Classify(c.Model, qHTML, aHTML)
+		card.Kind = Classify(c.NoteType, qHTML, aHTML)
 	}
 
 	if !card.Rendered {
